@@ -1,0 +1,8 @@
+{
+  "name": "Constructors Social Network",
+  "description": "Blue Card - Produs digital pentru elita muncitorilor și firmelor din construcții. Încredere, selecție riguroasă și materiale de la producători români la preț de fabrică.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

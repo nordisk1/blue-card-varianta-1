@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cont
+
+Sitemap: https://bluecard.ro/sitemap.xml

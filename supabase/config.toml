@@ -1,0 +1,23 @@
+[functions.submit-blue-card-request]
+verify_jwt = false
+
+[functions.send-test-email]
+verify_jwt = false
+
+[functions.notify-engagement]
+verify_jwt = false
+
+[functions.create-company-checkout]
+verify_jwt = true
+
+[functions.create-blue-card-checkout]
+verify_jwt = true
+
+[functions.create-blue-card-physical-checkout]
+verify_jwt = true
+
+[functions.cancel-blue-card-physical-checkout]
+verify_jwt = true
+
+[functions.stripe-webhook]
+verify_jwt = false

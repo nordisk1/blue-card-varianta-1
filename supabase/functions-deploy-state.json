@@ -1,0 +1,17 @@
+{
+  "projectId": "72580613",
+  "functions": {
+    "send-test-email": {
+      "hasChanged": false,
+      "hash": "966bf0612bd01d8b32068d1fac8aeff4c270f19d8d6ecfcb9ac63aa529def550"
+    },
+    "submit-blue-card-request": {
+      "hasChanged": false,
+      "hash": "5581a7dd5a540bc2bceece419998b29cb8dea3f2f8d06c716ed6351cf41ec93a"
+    },
+    "notify-engagement": {
+      "hasChanged": false,
+      "hash": "ebfd58f7b4c4abe0f51a308cad9e539a34e2097b199dd99b4fd5ad9609c62696"
+    }
+  }
+}

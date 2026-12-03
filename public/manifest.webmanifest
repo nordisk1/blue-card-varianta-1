@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Blue Card România",
+  "short_name": "Blue Card",
+  "description": "Comunitatea Blue Card România",
+  "lang": "ro-RO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "/blue-card-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

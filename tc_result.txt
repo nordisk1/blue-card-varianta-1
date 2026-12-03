@@ -1,0 +1,5 @@
+EXIT=0
+STDOUT_LEN=0
+STDERR_LEN=0
+----- STDOUT -----
+----- STDERR -----

@@ -1,0 +1,11 @@
+# Blue Card Virtual România
+
+> Verificarea profesioniștilor în construcții din România.
+
+## Informații Principale
+Blue Card este o platforma sociala destinata crearii unei comunitati a muncitorilor in constructii fara a se face deosebire intre independenti, forma legala de defasurare a activitatii - angajat/independent/mici echipe de mesteri etc 
+Ne dorim ca aceasta comunitate sa se formeze ca o memorie colectiva, sa se autoregleze si sa fie descentralizata/.AWSTemplateFormatVersion: "2010-09-09" 
+## Secțiuni Site
+- / : Pagina principală, căutare și verificare specialiști.
+- /despre : Detalii despre proiect, siguranță și standarde.
+- /contact : Formular de contact și asistență tehnică.
