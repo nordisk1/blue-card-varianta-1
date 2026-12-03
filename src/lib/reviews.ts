@@ -155,15 +155,6 @@ export async function saveMemberReview(payload: {
 
   setStoredReviews(payload.profileId, current);
 
-  // Trigger positive reputation boost if rating >= 4
-  try {
-    const appKey = `blue_card_reputation_boost_${payload.profileId}`;
-    const prevBoost = Number(localStorage.getItem(appKey) || '0');
-    localStorage.setItem(appKey, String(prevBoost + (payload.rating >= 4 ? 10 : 2)));
-  } catch {
-    // ignore
-  }
-
   return newReview;
 }
 

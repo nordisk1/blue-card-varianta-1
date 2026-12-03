@@ -1,20 +1,19 @@
 import { ImageIcon, MapPin, User } from 'lucide-react';
 import { formatPrice, PRODUCT_CATEGORY_LABELS, type MarketplaceProduct, type SellerSummary } from '@/types/marketplace';
 import { listingPhotoUrl } from '@/lib/marketplace-photos';
+import { Link } from 'react-router-dom';
 
 interface ProductCardProps {
   product: MarketplaceProduct;
   seller: SellerSummary | undefined;
-  onOpen: () => void;
 }
 
-export default function ProductCard({ product, seller, onOpen }: ProductCardProps) {
+export default function ProductCard({ product, seller }: ProductCardProps) {
   const cover = product.photos[0];
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <Link
+      to={`/marketplace/${product.id}`}
       className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
@@ -58,6 +57,6 @@ export default function ProductCard({ product, seller, onOpen }: ProductCardProp
           </span>
         </div>
       </div>
-    </button>
+    </Link>
   );
 }

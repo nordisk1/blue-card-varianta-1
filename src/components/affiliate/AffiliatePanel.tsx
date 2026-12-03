@@ -47,6 +47,10 @@ const REASON_LABELS: Record<string, string> = {
   referral_company: 'Recompensă afiliere Cont firmă',
   referral_company_marketplace: 'Recompensă afiliere Marketplace firmă',
   referral_marketplace_access: 'Recompensă afiliere Acces Marketplace',
+  community_question_created: 'Întrebare publicată',
+  community_answer_accepted: 'Răspuns acceptat',
+  points_transfer_sent: 'Puncte trimise',
+  points_transfer_received: 'Puncte primite',
   claim: 'Revendicare recompensă',
   admin_adjustment: 'Ajustare manuală administrator',
 };
@@ -57,6 +61,8 @@ const REWARD_RATES = [
   { plan: 'Cont firmă', points: 10 },
   { plan: 'Marketplace firmă', points: 25 },
   { plan: 'Acces Marketplace', points: 20 },
+  { plan: 'Publicare întrebare în comunitate', points: 10 },
+  { plan: 'Răspuns acceptat în comunitate', points: 50 },
 ];
 
 function formatDate(iso: string): string {
@@ -84,6 +90,9 @@ export default function AffiliatePanel() {
   const [claimingItemId, setClaimingItemId] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
+  const [recipientCode, setRecipientCode] = useState('');
+  const [transferAmount, setTransferAmount] = useState('');
+  const [transferring, setTransferring] = useState(false);
 
   const referralCode = profile?.referral_code ?? null;
   const referralLink = useMemo(
@@ -183,6 +192,45 @@ export default function AffiliatePanel() {
       setBanner({ type: 'error', text });
     } finally {
       setClaimingItemId(null);
+    }
+  };
+
+  const handleTransfer = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const amount = Number(transferAmount);
+    if (!Number.isInteger(amount) || amount <= 0) {
+      setBanner({ type: 'error', text: 'Introdu un număr întreg pozitiv de puncte.' });
+      return;
+    }
+
+    setTransferring(true);
+    setBanner(null);
+    try {
+      const { data, error } = await supabase.rpc('transfer_affiliate_points', {
+        p_recipient_referral_code: recipientCode.trim(),
+        p_points: amount,
+      });
+      if (error) throw error;
+
+      const remaining = Array.isArray(data) ? data[0]?.remaining_points : data?.remaining_points;
+      setBanner({
+        type: 'success',
+        text: `Ai transferat ${amount} puncte către ${recipientCode.trim().toUpperCase()}.${typeof remaining === 'number' ? ` Sold rămas: ${remaining}.` : ''}`,
+      });
+      setRecipientCode('');
+      setTransferAmount('');
+      await loadData();
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : 'Transferul nu a putut fi efectuat.';
+      const text =
+        raw.includes('Insufficient points') ? 'Nu ai suficiente puncte pentru acest transfer.'
+        : raw.includes('Recipient not found') ? 'Codul destinatarului nu există.'
+        : raw.includes('Cannot transfer points to yourself') ? 'Nu îți poți transfera puncte proprii.'
+        : raw.includes('Authentication required') ? 'Trebuie să fii autentificat.'
+        : raw;
+      setBanner({ type: 'error', text });
+    } finally {
+      setTransferring(false);
     }
   };
 
@@ -309,8 +357,8 @@ export default function AffiliatePanel() {
 
         <div className="border-t border-slate-100 bg-slate-50 px-6 py-3 text-xs text-slate-500">
           <Users className="mr-1.5 inline h-3.5 w-3.5" />
-          Trimite linkul persoanelor interesate. Primești puncte automat când o recomandare finalizează un abonament
-          plătit. Punctele se folosesc pentru recompensele de mai jos.
+          Punctele se acumulează în sold, se pot transfera altor membri și se pot utiliza
+          pentru recompensele de mai jos. Nu reprezintă aprecieri, stele sau bani.
         </div>
       </div>
 
@@ -324,8 +372,8 @@ export default function AffiliatePanel() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
               <tr>
-                <th className="px-4 py-2.5">Abonament achitat de recomandare</th>
-                <th className="px-4 py-2.5 text-right">Puncte pentru tine</th>
+                <th className="px-4 py-2.5">Activitate</th>
+                <th className="px-4 py-2.5 text-right">Puncte acordate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -341,11 +389,56 @@ export default function AffiliatePanel() {
           </table>
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Recompensele se acordă o singură dată per abonament confirmat. Valorile pot fi ajustate de administrator.
+          Recomandările se acordă o singură dată per abonament confirmat, întrebarea se
+          premiază o singură dată la publicare, iar răspunsul numai după acceptare. Soldul
+          rămâne valabil până când este folosit sau transferat.
         </p>
       </div>
 
       {/* Recompense */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+          <Users className="h-4 w-4 text-brand-700" />
+          Transfer puncte
+        </h3>
+        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+          Trimite puncte unui membru folosind codul său public de afiliere. Transferul
+          este ireversibil și apare în istoricul ambilor membri.
+        </p>
+        <form onSubmit={handleTransfer} className="mt-4 grid gap-3 sm:grid-cols-[1fr_140px_auto]">
+          <label className="text-xs font-semibold text-slate-600">
+            Cod destinatar
+            <input
+              required
+              value={recipientCode}
+              onChange={(event) => setRecipientCode(event.target.value.toUpperCase())}
+              maxLength={12}
+              placeholder="Ex: A1B2C3D4"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm uppercase tracking-widest text-slate-900 outline-none focus:border-brand-700 focus:ring-4 focus:ring-brand-700/10"
+            />
+          </label>
+          <label className="text-xs font-semibold text-slate-600">
+            Puncte
+            <input
+              required
+              type="number"
+              min={1}
+              step={1}
+              value={transferAmount}
+              onChange={(event) => setTransferAmount(event.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-brand-700 focus:ring-4 focus:ring-brand-700/10"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={transferring || points <= 0}
+            className="self-end rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {transferring ? 'Se transferă…' : 'Transferă'}
+          </button>
+        </form>
+      </div>
+
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
           <Gift className="h-4 w-4 text-brand-700" />

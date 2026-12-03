@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import App from './App.tsx';
 import { AuthProvider } from '@/lib/auth-context';
 import SitePreferences from '@/components/common/SitePreferences';
+import AuthRequiredModal from '@/components/auth/AuthRequiredModal';
 import './index.css';
 
 // Root rendering with Helmet, Auth and Site Preferences
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
     <HelmetProvider>
       <AuthProvider>
         <App />
+        <AuthRequiredModal />
         <SitePreferences />
       </AuthProvider>
     </HelmetProvider>

@@ -21,6 +21,7 @@ import CreatePostModal from '@/components/feed/CreatePostModal';
 import CreateProductModal from '@/components/marketplace/CreateProductModal';
 import CommentsModal from '@/components/feed/CommentsModal';
 import type { CommentTarget } from '@/lib/comments';
+import { requestAccount } from '@/lib/auth-required';
 
 const FILTERS: { value: FeedFilter; label: string; membersOnly?: boolean }[] = [
   { value: 'all', label: 'Toate' },
@@ -45,7 +46,12 @@ export default function FeedPage() {
   const [feedShuffleSeed, setFeedShuffleSeed] = useState(() => Math.random());
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
-  const [filter, setFilter] = useState<FeedFilter>('all');
+  const [filter, setFilter] = useState<FeedFilter>(() => {
+    const requested = new URLSearchParams(window.location.search).get('filter');
+    return FILTERS.some((option) => option.value === requested)
+      ? (requested as FeedFilter)
+      : 'all';
+  });
   const publishCategory =
     filter === 'company' || filter === 'job' || filter === 'course' || filter === 'completed_work'
       ? filter
@@ -125,7 +131,10 @@ export default function FeedPage() {
   }, [posts, products, user?.id]);
 
   const handleToggleLike = (target: LikeTarget) => {
-    if (!user) return;
+    if (!user) {
+      requestAccount('aprecia o postare sau un anunț');
+      return;
+    }
     const map = target.kind === 'post' ? engagement.posts : engagement.products;
     const wasLiked = map.get(target.id)?.liked ?? false;
     setActionError('');
@@ -144,6 +153,10 @@ export default function FeedPage() {
     } catch {
       setActionError('Postarea nu a putut fi ștearsă. Încearcă din nou.');
     }
+  };
+
+  const handleOpenComments = (target: CommentTarget, title: string) => {
+    setDiscussion({ target, title });
   };
 
   const publishControl = (() => {
@@ -178,14 +191,15 @@ export default function FeedPage() {
           </p>
         );
       }
-      return (
-        <a
-          href="/cont?mode=signin&redirect=/feed"
+        return (
+        <button
+          type="button"
+          onClick={() => requestAccount('publica un anunț în Marketplace')}
           className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-brand-800 hover:shadow-lg"
         >
           <LogIn className="h-4 w-4" />
           Conectează-te pentru a publica un anunț
-        </a>
+        </button>
       );
     }
 
@@ -222,13 +236,14 @@ export default function FeedPage() {
       );
     }
     return (
-      <a
-        href="/cont?mode=signin&redirect=/feed"
+      <button
+        type="button"
+        onClick={() => requestAccount('publica în comunitate')}
         className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-brand-800 hover:shadow-lg"
       >
         <LogIn className="h-4 w-4" />
         Conectează-te cu un cont de membru pentru a publica
-      </a>
+      </button>
     );
   })();
 
@@ -324,7 +339,7 @@ export default function FeedPage() {
                   engagement={engagement}
                   onDelete={handleDelete}
                   onToggleLike={handleToggleLike}
-                  onOpenComments={(target, title) => setDiscussion({ target, title })}
+                  onOpenComments={handleOpenComments}
                 />
               ))}
             </div>

@@ -1,11 +1,12 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 
 // Layout - Permanent components
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import Sindicat from './components/blue-card/Sindicat';
+import RouteSeo from '@/components/common/RouteSeo';
+import ScrollToTop from '@/components/common/ScrollToTop';
 
 // Pages - Lazy Loaded for performance
 const HeroSection = lazy(() => import('@/components/blue-card/HeroSection'));
@@ -29,6 +30,17 @@ const Nordisk = lazy(() => import('@/pages/Nordisk'));
 const OrderPhysicalCardPage = lazy(() => import('@/pages/OrderPhysicalCardPage'));
 const Cardinals = lazy(() => import('@/pages/Cardinals'));
 const Membrii = lazy(() => import('@/pages/membrii'));
+const ComunitateIntrebari = lazy(
+  () => import('@/components/common/ComunitateIntrebari'),
+);
+const ComunitateDetaliiIntrebare = lazy(
+  () => import('@/components/common/ComunitateDetaliiIntrebare'),
+);
+const DemoProfilesPage = lazy(
+  () => import('@/components/profile/DemoProfilesPage'),
+);
+const FeedPostDetail = lazy(() => import('@/pages/FeedPostDetail'));
+const MarketplaceListingDetail = lazy(() => import('@/pages/MarketplaceListingDetail'));
 
 
 // Helper for dynamic Article routes
@@ -39,9 +51,12 @@ function ArticleRoute() {
 
 // Helper for dynamic Profile routes
 function ProfileRoute() {
-  const { username } = useParams<{ username: string }>();
-  // @ts-ignore - Handle legacy/flexible username prop
-  return <PublicProfile username={username || ''} />;
+  return <PublicProfile />;
+}
+
+function DemoProfileRoute() {
+  const { slug } = useParams<{ slug: string }>();
+  return <DemoProfilesPage slug={slug} />;
 }
 
 // Elegant transition loader
@@ -56,8 +71,9 @@ const PageLoader = () => (
 
 function App() {
   return (
-    <HelmetProvider>
-      <Router>
+    <Router>
+      <RouteSeo />
+      <ScrollToTop />
         <div className="min-h-screen bg-white flex flex-col font-sans antialiased">
           <Navbar />
 
@@ -67,6 +83,7 @@ function App() {
                 {/* 1. Landing & Core */}
                 <Route path="/" element={<HeroSection />} />
                 <Route path="/feed" element={<FeedPage />} />
+                <Route path="/feed/:id" element={<FeedPostDetail />} />
                 <Route path="/revista" element={<Revista />} />
                 <Route path="/revista/:slug" element={<ArticleRoute />} />
                 
@@ -86,12 +103,23 @@ function App() {
         
                 {/* 4. Services */}
                 <Route path="/marketplace" element={<MarketplacePage />} />
+                <Route path="/marketplace/:id" element={<MarketplaceListingDetail />} />
                 <Route path="/cardinals" element={<Cardinals />} />
                 <Route path="/chestionare" element={<TradeQuizzesPage />} />
                 <Route path="/solicita" element={<MembershipPage />} />
                 <Route path="/blue-card" element={<BlueCardPage />} />
                 <Route path="/afiliere" element={<AffiliatePage />} />
+                <Route path="/exemple-profile" element={<DemoProfilesPage />} />
+                <Route path="/exemple-profile/:slug" element={<DemoProfileRoute />} />
                 <Route path="/despre-noi" element={<About />} />
+                <Route
+                  path="/comunitate/intrebari"
+                  element={<ComunitateIntrebari />}
+                />
+                <Route
+                  path="/comunitate/intrebari/:id"
+                  element={<ComunitateDetaliiIntrebare />}
+                />
                 <Route path="/sitemap" element={<SitemapPage />} />
 
                 {/* 5. Admin Areas */}
@@ -105,8 +133,7 @@ function App() {
 
           <Footer />
         </div>
-      </Router>
-    </HelmetProvider>
+    </Router>
   );
 }
 

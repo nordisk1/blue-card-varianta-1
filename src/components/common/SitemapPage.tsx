@@ -40,6 +40,12 @@ const entries: SitemapEntry[] = [
     icon: Wrench,
   },
   {
+    title: 'Întrebări și răspunsuri',
+    href: '/comunitate/intrebari',
+    description: 'Adresează o întrebare comunității sau oferă o soluție tehnică altor membri.',
+    icon: Wrench,
+  },
+  {
     title: 'Revista Construcțiilor',
     href: '/revista',
     description: 'Știri, reportaje de șantier în direct, tehnologii și advertoriale din industrie.',
@@ -122,7 +128,7 @@ export default function SitemapPage() {
           <div className="mt-10 grid gap-4 md:grid-cols-2">
             {entries.map(({ title, href, description, icon: Icon }) => (
               <a
-                key={href}
+                key={`${href}-${title}`}
                 href={href}
                 className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition-all hover:border-brand-200 hover:bg-white hover:shadow-md"
               >

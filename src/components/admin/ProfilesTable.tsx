@@ -19,6 +19,8 @@ interface Profile {
   slug: string | null;
   account_category: 'company' | 'individual' | null;
   blue_card_active: boolean;
+  affiliate_points: number;
+  appreciation: number;
   created_at: string;
 }
 
@@ -41,15 +43,33 @@ export default function ProfilesTable({ currentUserId }: { currentUserId?: strin
 
   const fetchData = useCallback(async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('user_id, full_name, profession, slug, account_category, blue_card_active, created_at')
-      .order('created_at', { ascending: false });
+    const [profileResult, pointsResult, appreciationResult] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('user_id, full_name, profession, slug, account_category, blue_card_active, created_at')
+        .order('created_at', { ascending: false }),
+      supabase.from('affiliate_accounts').select('user_id, affiliate_points'),
+      supabase.from('member_appreciation').select('user_id, total'),
+    ]);
 
-    if (!error && data) {
-      const mapped = data as Profile[];
+    if (!profileResult.error && profileResult.data) {
+      const points = new Map(
+        (pointsResult.data ?? []).map((row) => [row.user_id, Number(row.affiliate_points)]),
+      );
+      const appreciation = new Map(
+        (appreciationResult.data ?? []).map((row) => [row.user_id, Number(row.total)]),
+      );
+      const mapped = (profileResult.data as Omit<Profile, 'affiliate_points' | 'appreciation'>[]).map(
+        (profile) => ({
+          ...profile,
+          affiliate_points: points.get(profile.user_id) ?? 0,
+          appreciation: appreciation.get(profile.user_id) ?? 0,
+        }),
+      );
       setProfiles(mapped);
       updateStats(mapped);
+    } else {
+      setActionError('Profilele nu au putut fi încărcate.');
     }
     setLoading(false);
   }, [updateStats]);
@@ -64,36 +84,15 @@ export default function ProfilesTable({ currentUserId }: { currentUserId?: strin
     setActionError('');
     setActionNotice('');
 
-    const { error } = await supabase
-      .from('profiles')
-      .update({
-        blue_card_active: nextActive,
-        ...(nextActive ? { account_status: 'active' } : {}),
-      })
-      .eq('user_id', profile.user_id);
+    const { error } = await supabase.rpc('admin_set_blue_card', {
+      p_user_id: profile.user_id,
+      p_enabled: nextActive,
+    });
 
     if (error) {
       setActionError(`Statusul Blue Card nu a putut fi actualizat: ${error.message}`);
       setActingId(null);
       return;
-    }
-
-    if (nextActive) {
-      await supabase.from('blue_card_members').upsert({ user_id: profile.user_id }, { onConflict: 'user_id' });
-      const { data: userData } = await supabase.auth.getUser();
-      if (userData.user) {
-        await supabase
-          .from('blue_card_verification_applications')
-          .update({
-            review_status: 'approved',
-            reviewed_by: userData.user.id,
-            reviewed_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('user_id', profile.user_id);
-      }
-    } else {
-      await supabase.from('blue_card_members').delete().eq('user_id', profile.user_id);
     }
 
     const updatedProfiles = profiles.map((p) =>
@@ -107,6 +106,61 @@ export default function ProfilesTable({ currentUserId }: { currentUserId?: strin
         : `Blue Card dezactivat pentru ${profile.full_name || 'utilizator'}.`,
     );
     setActingId(null);
+  }
+
+  async function adjustStats(
+    profile: Profile,
+    kind: 'points' | 'appreciation',
+  ) {
+    const label = kind === 'points' ? 'puncte' : 'aprecieri/steluțe';
+    const entered = window.prompt(
+      `Introdu modificarea de ${label} pentru ${profile.full_name || profile.user_id}. Folosește un număr negativ pentru scădere.`,
+      kind === 'points' ? '100' : '1000',
+    );
+    if (entered === null) return;
+    const delta = Number(entered.trim());
+    if (!Number.isInteger(delta) || delta === 0) {
+      setActionError('Modificarea trebuie să fie un număr întreg diferit de zero.');
+      return;
+    }
+    const note = window.prompt('Motivul ajustării:', 'Ajustare aprobată de Super Administrator');
+    if (!note?.trim()) return;
+
+    setActingId(profile.user_id);
+    setActionError('');
+    setActionNotice('');
+    const { data, error } = await supabase.rpc('admin_adjust_profile_stats', {
+      p_user_id: profile.user_id,
+      p_points_delta: kind === 'points' ? delta : 0,
+      p_reputation_delta: kind === 'appreciation' ? delta : 0,
+      p_note: note.trim(),
+    });
+    setActingId(null);
+
+    if (error) {
+      setActionError(error.message || 'Ajustarea nu a putut fi salvată.');
+      return;
+    }
+
+    const result = Array.isArray(data) ? data[0] : data;
+    setProfiles((current) =>
+      current.map((item) =>
+        item.user_id === profile.user_id
+          ? {
+              ...item,
+              affiliate_points:
+                typeof result?.points_balance === 'number'
+                  ? result.points_balance
+                  : item.affiliate_points,
+              appreciation:
+                kind === 'appreciation'
+                  ? item.appreciation + delta
+                  : item.appreciation,
+            }
+          : item,
+      ),
+    );
+    setActionNotice(`Ajustarea de ${label} a fost salvată pentru ${profile.full_name || 'utilizator'}.`);
   }
 
   async function deleteAccount(profile: Profile) {
@@ -206,6 +260,7 @@ export default function ProfilesTable({ currentUserId }: { currentUserId?: strin
                 <th className="p-4 text-xs font-bold uppercase text-slate-500 tracking-wider">Tip Cont</th>
                 <th className="p-4 text-xs font-bold uppercase text-slate-500 tracking-wider">Status Blue Card</th>
                 <th className="p-4 text-xs font-bold uppercase text-slate-500 tracking-wider">Activitate</th>
+                <th className="p-4 text-xs font-bold uppercase text-slate-500 tracking-wider">Puncte / reputație</th>
                 <th className="p-4 text-xs font-bold uppercase text-slate-500 tracking-wider text-right">Acțiuni</th>
               </tr>
             </thead>
@@ -221,6 +276,12 @@ export default function ProfilesTable({ currentUserId }: { currentUserId?: strin
                         <p className="font-bold text-slate-900">{profile.full_name || 'Utilizator Fără Nume'}</p>
                         <p className="text-[10px] text-slate-500 font-mono">/bluecard/{profile.slug || 'fara-slug'}</p>
                       </div>
+                    </div>
+                  </td>
+                  <td className="p-4">
+                    <div className="space-y-1 text-xs">
+                      <p className="font-bold text-brand-700">{profile.affiliate_points.toLocaleString('ro-RO')} pct</p>
+                      <p className="text-slate-500">{profile.appreciation.toLocaleString('ro-RO')} aprecieri</p>
                     </div>
                   </td>
                   <td className="p-4">
@@ -279,16 +340,34 @@ export default function ProfilesTable({ currentUserId }: { currentUserId?: strin
                         </span>
                       )}
                       {profile.user_id !== currentUserId && (
-                        <button
-                          type="button"
-                          disabled={actingId === profile.user_id}
-                          onClick={() => void deleteAccount(profile)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
-                          title="Șterge definitiv contul"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          Șterge cont
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={actingId === profile.user_id}
+                            onClick={() => void adjustStats(profile, 'points')}
+                            className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-100 disabled:opacity-50"
+                          >
+                            Puncte
+                          </button>
+                          <button
+                            type="button"
+                            disabled={actingId === profile.user_id}
+                            onClick={() => void adjustStats(profile, 'appreciation')}
+                            className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-700 hover:bg-amber-100 disabled:opacity-50"
+                          >
+                            Stele
+                          </button>
+                          <button
+                            type="button"
+                            disabled={actingId === profile.user_id}
+                            onClick={() => void deleteAccount(profile)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                            title="Șterge definitiv contul"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            Șterge
+                          </button>
+                        </>
                       )}
                     </div>
                   </td>

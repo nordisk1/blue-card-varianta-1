@@ -12,6 +12,7 @@ import {
 import StarRating from '@/components/reviews/StarRating';
 import ReviewFormModal from '@/components/reviews/ReviewFormModal';
 import ReviewListControls from '@/components/reviews/ReviewListControls';
+import { requestAccount } from '@/lib/auth-required';
 
 interface ReviewsSectionProps {
   sellerId: string;
@@ -119,13 +120,14 @@ export default function ReviewsSection({
             )}
 
             {!isOwner && !user && (
-              <a
-                href="/cont?mode=signin"
+              <button
+                type="button"
+                onClick={() => requestAccount('lăsa o recenzie')}
                 className="inline-flex items-center gap-2 rounded-full border border-brand-700 px-5 py-2 text-xs sm:text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
               >
                 <Star className="h-4 w-4 text-brand-700" />
-                Conectează-te pentru a evalua
-              </a>
+                Lasă o recenzie
+              </button>
             )}
 
             {isOwner && (

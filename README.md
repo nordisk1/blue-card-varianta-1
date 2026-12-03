@@ -1,54 +1,243 @@
-# Blue Card România - Social & Professional Network
+# Blue Card România
 
-Aplicație web premium pentru comunitatea meseriașilor și firmelor din construcții. Include identitate digitală (Blue Card), Marketplace, Feed Social și sistem de verificare profesională.
+Platformă web pentru profesioniștii și firmele din construcții. Aplicația combină profile profesionale, Blue Card, comunitate, Marketplace, Revista construcțiilor, chestionare și programul de afiliere.
 
-## 🎨 Design și UI (Actualizări Recente)
+## Tehnologii
 
-Interfața a fost restilizată pentru a adopta un aspect "Social Dashboard" (inspirat de Facebook) combinat cu elemente de branding premium:
-- **Hero Section:** Card de identitate digitală reactiv cu efect de reflexie metalică (shine) și înclinare 3D la hover.
-- **Tipografie:** Utilizarea consecventă a fontului **Times New Roman** (serif) cu greutate mică (`font-light`) pentru un aspect editorial elegant.
-- **Paletă Culori:** Fundal social `#F0F2F5`, Albastru Facebook `#1877F2`, accente de galben metalic și indigo.
-- **Community Spotlight:** Carduri interactive cu indicatori de activitate "Live" (puls verzi) și iconițe colorate pe categorii.
+- React 18 și TypeScript
+- Vite
+- React Router
+- Tailwind CSS și DaisyUI
+- Supabase Auth, PostgreSQL, Storage, RLS și Edge Functions
+- Stripe Checkout și webhook-uri
+- Vercel Analytics
 
-## 🛠 Erori Întâmpinate și Rezolvări
+## Funcționalități
 
-### 1. Eroare MIME Type ("text/html")
-- **Cauză:** Vite nu a putut compila un fișier `.tsx` din cauza unei erori de sintaxă sau a cache-ului corupt, servind `index.html` în loc de JS.
-- **Soluție:** Ștergerea folderului `node_modules/.vite`, verificarea importurilor și restartarea serverului.
+### Conturi și profile
 
-### 2. Integrare Incompletă Community Spotlight
-- **Cauză:** Categoria `community` era definită în tipuri, dar nu era extrasă din Supabase în `useEffect`.
-- **Soluție:** Actualizarea `Promise.all` pentru a include `fetchFeedPosts('community', 1)` și maparea datelor vânzătorului în Marketplace.
+- Înregistrare prin email și parolă
+- Confirmare și recuperare de parolă
+- Cont individual sau firmă
+- Profil public cu meserie, portofoliu, servicii și fotografie
+- Generare automată de slug
+- Administrarea datelor contului și a abonamentelor
 
-## ⚠️ Erori Rămase și Verificări Necesare
+### Comunitate
 
-1. **RLS Policies (Supabase):** Trebuie verificat dacă tabelul `posts` permite `SELECT` public pentru categoria `community`.
-2. **Rute Orfane:** Butoanele `/chestionare`, `/afiliere` și `/solicita` din Hero Section necesită confirmarea existenței paginilor în `src/pages/`.
-3. **QR Code Dinamic:** QR-ul de pe cardul Blue Card din Hero trebuie legat de URL-ul real al profilului (`bluecard.ro/slug`).
+- Feed cu postări, lucrări, locuri de muncă și cursuri
+- Fotografii și videoclipuri
+- Comentarii, aprecieri, notificări și raportare
+- Pagină Q&A: `/comunitate/intrebari`
+- Acceptarea unei soluții și acordarea de 50 de puncte de afiliere
+- Căutare și listare de membri
 
-## 📋 To-Do List (Ce mai trebuie făcut)
+### Blue Card
 
-### Prioritate Ridicată (Funcționalitate)
-- [ ] **SQL Migration:** Crearea tabelului `posts` în Supabase (dacă nu a fost făcută) pentru a susține feed-ul social.
-- [ ] **Feed Implementation:** Finalizarea paginii `Revista.tsx` pentru a permite postarea de conținut (text + media).
-- [ ] **Sistem Chestionare:** Integrarea `localStorage` pentru salvarea progresului la testele de protecția muncii.
-- [ ] **Dashboard Afiliere:** Implementarea logicii de generare a link-urilor de recomandare.
+- Profil profesional și prezentare publică
+- Card digital generat din datele utilizatorului
+- Chestionar de verificare
+- Referințe și documente de calificare
+- Revizuire manuală
+- Abonament Stripe
+- Comandă de card fizic
+- Sindicat Virtual
 
-### UI & UX
-- [ ] **Dark Mode:** Ajustarea contrastului pentru cardul metalic în tema întunecată.
-- [ ] **Responsive Check:** Verificarea scalării cardului Blue Card pe dispozitive foarte mici (lățime < 360px).
-- [ ] **Media Upload:** Validarea fișierelor video (max 60s / 25MB) înainte de upload în feed.
+### Marketplace
 
-### Backend & Stripe
-- [ ] **Stripe IDs:** Înlocuirea placeholder-elor pentru `STRIPE_BLUE_CARD_PRICE_ID` și `STRIPE_UNIONIST_PRICE_ID` cu ID-urile reale.
-- [ ] **Webhook Security:** Verificarea semnăturii Stripe în funcția edge `stripe-webhook`.
+- Anunțuri pentru persoane fizice și firme
+- Fotografii multiple
+- Acces plătit și un anunț gratuit, conform regulilor contului
+- Vânzări și recenzii
+- Marketplace de recompense plătite cu puncte
 
-## 🚀 Instalare și Pornire
+### Conținut și afiliere
 
-1. **Dependențe:** `npm install`
-2. **Environment:** Configurează `VITE_SUPABASE_URL` și `VITE_SUPABASE_PUBLISHABLE_KEY` în `.env`.
-3. **Dev Mode:** `npm run dev`
-4. **Build:** `npm run build` (Verifică erorile TypeScript înainte de deploy).
+- Revistă cu articole, reportaje, știri, tehnologie și advertoriale
+- Flux de aprobare editorial
+- Cod de afiliere, atribuire și puncte
+- Chestionare profesionale
+- Pagini legale și sitemap
 
----
-*Documentație actualizată la data de: 17 Noiembrie 2024*
+## Rute principale
+
+| Rută | Descriere |
+| --- | --- |
+| `/` | Pagina principală |
+| `/cont` | Autentificare și cont |
+| `/profil/:username` | Profil public |
+| `/membri` | Căutare membri |
+| `/feed` | Feed-ul comunității |
+| `/comunitate/intrebari` | Lista întrebărilor Q&A |
+| `/comunitate/intrebari/:id` | Detalii și răspunsuri |
+| `/marketplace` | Marketplace |
+| `/revista` | Revista construcțiilor |
+| `/revista/:slug` | Articol |
+| `/blue-card` | Informații și verificare Blue Card |
+| `/solicita` | Abonamente |
+| `/comanda-card` | Card fizic |
+| `/sindicat` | Sindicat Virtual |
+| `/chestionare` | Chestionare profesionale |
+| `/afiliere` | Programul de afiliere |
+| `/cardinals` | Calificare profesională Cardinals |
+| `/exemple-profile` | Profile demonstrative |
+| `/admin-secret-dashboard` | Panoul de administrare |
+
+Configurarea SPA din `vercel.json` redirecționează toate rutele către `index.html`.
+
+## Instalare locală
+
+Cerințe:
+
+- Node.js 20 sau mai nou
+- npm
+- Un proiect Supabase pentru funcționalitatea completă
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+Completează `.env.local`:
+
+```env
+VITE_SUPABASE_URL=https://project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=publishable-key
+```
+
+Pornește aplicația:
+
+```bash
+npm run dev
+```
+
+## Comenzi
+
+```bash
+npm run dev        # server de dezvoltare Vite
+npm run typecheck  # verificare TypeScript
+npm run lint       # verificare ESLint
+npm run build      # build de producție
+npm run preview    # previzualizare locală a buildului
+```
+
+## Supabase
+
+Structura bazei de date se află în `supabase/migrations/`.
+
+Migrațiile definesc, printre altele:
+
+- profile, portofolii și fotografii
+- abonamente, acces Marketplace și Blue Card
+- feed, comentarii, aprecieri și notificări
+- rapoarte și moderare
+- articole și flux editorial
+- puncte de afiliere și recompense
+- verificare Blue Card și comenzi de card fizic
+- întrebări și răspunsuri
+- aplicații Cardinals
+- RLS și funcții RPC securizate
+
+### Bucket-uri Storage
+
+- `profile-avatars` — public, maximum 2 MB
+- `portfolio-photos` — public, maximum 8 MB
+- `marketplace-photos` — public, maximum 8 MB
+- `feed-photos` — public, maximum 25 MB
+- `magazine-media` — public, maximum 50 MB
+- `blue-card-verification` — privat, maximum 15 MB
+
+Încărcările sunt restricționate în directoarele utilizatorului. Documentele de verificare pot fi citite doar de solicitant sau de administratorii compleți.
+
+### Edge Functions
+
+Funcțiile disponibile în `supabase/functions/` gestionează:
+
+- checkout-ul Blue Card, al firmelor și al cardului fizic
+- anularea checkout-ului pentru card fizic
+- webhook-ul Stripe
+- aprobarea cererilor Blue Card
+- notificările de activitate
+- trimiterea de emailuri
+- cererile Blue Card vechi
+
+Secretele funcțiilor se configurează în Supabase, nu în frontend:
+
+```text
+SUPABASE_URL
+SUPABASE_SERVICE_ROLE_KEY
+STRIPE_SECRET_KEY
+STRIPE_WEBHOOK_SECRET
+STRIPE_BLUE_CARD_PRICE_ID
+STRIPE_BLUE_CARD_PHYSICAL_PRICE_ID
+STRIPE_COMPANY_PRICE_ID
+STRIPE_COMPANY_MARKETPLACE_PRICE_ID
+STRIPE_UNIONIST_PRICE_ID
+RESEND_API_KEY
+SITE_URL
+```
+
+Pentru folosirea proiectului legat:
+
+```bash
+supabase migration list --remote
+supabase db lint --remote
+supabase db push --remote
+supabase functions deploy
+```
+
+Înaintea unui push verifică discrepanțele dintre istoria locală și cea remote. Nu utiliza `--include-all`, `migration repair` sau resetări fără un audit prealabil.
+
+## Securitate
+
+- RLS este activ pentru tabelele aplicației.
+- Utilizatorii pot modifica doar propriile profile și conținut.
+- Campurile de abonament și roluri sunt protejate prin trigger-e și funcții server-side.
+- Operațiunile sensibile folosesc Edge Functions sau RPC-uri cu `SECURITY DEFINER`.
+- Cheia Supabase service-role și secretele Stripe nu trebuie publicate în variabile `VITE_*`.
+- Activează „Leaked Password Protection” în Supabase Dashboard → Authentication → Password Security.
+
+## Deploy
+
+### Vercel
+
+Configurează în Vercel:
+
+```env
+VITE_SUPABASE_URL
+VITE_SUPABASE_PUBLISHABLE_KEY
+```
+
+Comanda de build este:
+
+```bash
+npm run build
+```
+
+Directorul de output este `dist`.
+
+### Supabase
+
+Frontend-ul Vercel și backend-ul Supabase se deployează separat. Publicarea frontend-ului nu redeployează automat migrațiile sau Edge Functions.
+
+## Structura principală
+
+```text
+src/
+  components/     componente pe module: cont, feed, marketplace, admin etc.
+  data/           date statice și conținut demonstrativ
+  lib/            clienți Supabase, operații și hook-uri
+  pages/          pagini principale
+  types/          tipurile TypeScript
+public/           imagini, manifest, sitemap și service worker
+supabase/
+  functions/      Supabase Edge Functions
+  migrations/     schema PostgreSQL și politicile RLS
+```
+
+## Note
+
+- Nu comite fișiere `.env.local` sau secrete.
+- Nu păstra cheia service-role în codul frontend.
+- După modificări de schemă rulează `npm run typecheck` și `supabase db lint --remote`.
+- După actualizarea rutelor, verifică și `sitemap.xml`.

@@ -3,11 +3,15 @@ import { getAppreciationTiers } from '@/lib/appreciation';
 
 interface AppreciationBadgeProps {
   total: number;
+  interactive?: boolean;
 }
 
 const BLUE_CARD_STAR_HREF = '/blue-card';
 
-export default function AppreciationBadge({ total }: AppreciationBadgeProps) {
+export default function AppreciationBadge({
+  total,
+  interactive = true,
+}: AppreciationBadgeProps) {
   const { yellow, red, blue } = getAppreciationTiers(total);
 
   return (
@@ -29,20 +33,31 @@ export default function AppreciationBadge({ total }: AppreciationBadgeProps) {
           ))}
         </span>
       )}
-      <a
-        href={BLUE_CARD_STAR_HREF}
-        title={blue ? 'Steaua Blue Card' : 'Obține steaua Blue Card'}
-        className="group inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors hover:bg-sky-50"
+      <span
+        className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 ${
+          interactive ? 'group transition-colors hover:bg-sky-50' : ''
+        }`}
       >
         <Star
-          className={`h-5 w-5 transition-transform group-hover:scale-110 ${
+          className={`h-5 w-5 ${
+            interactive ? 'transition-transform group-hover:scale-110' : ''
+          } ${
             blue ? 'fill-sky-400 text-sky-600' : 'text-slate-300'
           }`}
         />
         <span className={`text-[11px] font-bold ${blue ? 'text-sky-700' : 'text-slate-400 group-hover:text-sky-700'}`}>
           Blue Card
         </span>
-      </a>
+        {interactive && (
+          <a
+            href={BLUE_CARD_STAR_HREF}
+            title={blue ? 'Steaua Blue Card' : 'Obține steaua Blue Card'}
+            className="sr-only focus:not-sr-only"
+          >
+            Află despre Blue Card
+          </a>
+        )}
+      </span>
     </div>
   );
 }

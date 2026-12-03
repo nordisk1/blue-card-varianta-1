@@ -4,12 +4,12 @@ import { supabase } from '@/lib/supabase';
 import { useMarketplaceAccess } from '@/lib/use-marketplace-access';
 import type { MarketplaceProduct, SellerSummary } from '@/types/marketplace';
 import ProductCard from '@/components/marketplace/ProductCard';
-import ProductDetailModal from '@/components/marketplace/ProductDetailModal';
 import CreateProductModal from '@/components/marketplace/CreateProductModal';
 import MarketplaceFilterBar from '@/components/marketplace/MarketplaceFilterBar';
 import DemoMarketplaceShowcase from '@/components/marketplace/DemoMarketplaceShowcase';
 import { EMPTY_FILTERS, filterProducts, listCities, type MarketplaceFilters } from '@/lib/marketplace-filters';
 import BrandLogo from '@/components/layout/BrandLogo';
+import { requestAccount } from '@/lib/auth-required';
 
 export default function MarketplacePage() {
   const accessState = useMarketplaceAccess();
@@ -18,7 +18,6 @@ export default function MarketplacePage() {
   const [sellers, setSellers] = useState<Record<string, SellerSummary>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [selected, setSelected] = useState<MarketplaceProduct | null>(null);
   const [creating, setCreating] = useState(false);
   const [filters, setFilters] = useState<MarketplaceFilters>(EMPTY_FILTERS);
   const filteredProducts = useMemo(() => filterProducts(products, filters), [products, filters]);
@@ -115,13 +114,14 @@ export default function MarketplacePage() {
       );
     }
     return (
-      <a
-        href="/cont?mode=signin&redirect=/marketplace"
+      <button
+        type="button"
+        onClick={() => requestAccount('publica un anunț în Marketplace')}
         className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-brand-800 hover:shadow-lg"
       >
         <LogIn className="h-4 w-4" />
-        Conectează-te cu un cont de membru pentru a publica
-      </a>
+        Publică un anunț
+      </button>
     );
   })();
 
@@ -215,7 +215,6 @@ export default function MarketplacePage() {
                       key={product.id}
                       product={product}
                       seller={sellers[product.seller_id]}
-                      onOpen={() => setSelected(product)}
                     />
                   ))}
                 </div>
@@ -224,14 +223,6 @@ export default function MarketplacePage() {
           )}
         </div>
       </main>
-
-      {selected && (
-        <ProductDetailModal
-          product={selected}
-          seller={sellers[selected.seller_id]}
-          onClose={() => setSelected(null)}
-        />
-      )}
 
       {creating && (
         <CreateProductModal

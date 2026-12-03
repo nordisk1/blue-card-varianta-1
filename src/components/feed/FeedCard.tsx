@@ -10,6 +10,8 @@ import type { CommentTarget } from '@/lib/comments';
 import type { Engagement, LikeTarget } from '@/lib/likes';
 import { FEED_CATEGORY_LABELS, type FeedCategory, type FeedItem, type FeedPostWithAuthor } from '@/types/feed';
 import { PRODUCT_CATEGORY_LABELS, formatPrice } from '@/types/marketplace';
+import { requestAccount } from '@/lib/auth-required';
+import { Link } from 'react-router-dom';
 
 interface FeedCardProps {
   item: FeedItem;
@@ -50,7 +52,7 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
         )}
         <div className="flex flex-1 flex-col p-6">
           <CardHeader icon={<Store className="h-4 w-4" />} label="Marketplace" date={item.created_at} />
-          <h3 className="mt-4 text-lg font-bold leading-snug text-slate-900">{product.title}</h3>
+          <Link to={`/marketplace/${product.id}`} className="mt-4 text-lg font-bold leading-snug text-slate-900 hover:text-brand-700">{product.title}</Link>
           <p className="mt-1 text-xl font-bold text-brand-700">{formatPrice(product.price)}</p>
           <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">{product.description}</p>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 text-sm text-slate-500">
@@ -97,7 +99,7 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
   return (
     <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
       <CardHeader icon={<Icon className="h-4 w-4" />} label={FEED_CATEGORY_LABELS[post.category]} date={post.created_at} />
-      <h3 className="mt-4 text-lg font-bold leading-snug text-slate-900">{post.title}</h3>
+      <Link to={`/feed/${post.id}`} className="mt-4 text-lg font-bold leading-snug text-slate-900 hover:text-brand-700">{post.title}</Link>
       <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600">{post.body}</p>
       {post.photos.length > 0 && (
         <PostPhotos
@@ -115,10 +117,12 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
           <span className="font-semibold text-slate-700">{post.author_name}</span>
         )}
         <div className="flex items-center gap-1">
-          {currentUserId && !isAuthor && (
+          {!isAuthor && (
             <button
               type="button"
-              onClick={() => setReporting(true)}
+              onClick={() => currentUserId
+                ? setReporting(true)
+                : requestAccount('raporta conținutul')}
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
             >
               <Flag className="h-3.5 w-3.5" />

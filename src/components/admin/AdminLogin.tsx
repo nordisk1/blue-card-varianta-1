@@ -46,7 +46,7 @@ export default function AdminLogin() {
     setMessage('');
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/admin`,
+        redirectTo: `${window.location.origin}/admin-secret-dashboard`,
       });
       if (error) {
         setStatus('error');

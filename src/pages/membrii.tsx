@@ -12,6 +12,16 @@ interface Membru {
   username: string;
 }
 
+interface ProfileRow {
+  user_id: string;
+  account_category: 'company' | 'individual';
+  full_name: string | null;
+  phone: string | null;
+  county: string | null;
+  profession: string | null;
+  slug: string | null;
+}
+
 export default function Membrii() {
   const [membri, setMembri] = useState<Membru[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -28,24 +38,26 @@ export default function Membrii() {
         // CORECTAT DEFINITIV: Folosește exact 'account_category'
         const { data, error } = await supabase
           .from('profiles')
-          .select('user_id, account_category, full_name, phone, county, profession');
+          .select('user_id, account_category, full_name, phone, county, profession, slug');
 
         if (error) throw error;
 
         if (data && isMounted) {
-          const membriMapati: Membru[] = data.map((item: any) => ({
+          const membriMapati: Membru[] = (data as ProfileRow[]).map((item) => ({
             id: item.user_id || Math.random().toString(),
             nume: item.full_name || 'Membru Blue Card',
-            tip: item.account_category === 'firma' ? 'firma' : 'fizica',
+            tip: item.account_category === 'company' ? 'firma' : 'fizica',
             meserie: item.profession || 'Expert Construcții',
             locatie: item.county || 'Nespecificată',
             telefon: item.phone || '',
-            username: item.user_id || ''
+            username: item.slug || ''
           }));
           setMembri(membriMapati);
         }
-      } catch (err: any) {
-        if (isMounted) setErare(err.message || "Eroare la baza de date.");
+      } catch (err: unknown) {
+        if (isMounted) {
+          setErare(err instanceof Error ? err.message : 'Eroare la baza de date.');
+        }
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -115,7 +127,11 @@ export default function Membrii() {
                     {membru.telefon && <p><span className="text-slate-400 font-medium">Telefon:</span> {membru.telefon}</p>}
                   </div>
                 </div>
-                <a href={`/profil/${membru.username}`} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-center text-sm font-semibold py-3 rounded-xl block">Vezi Profil</a>
+                {membru.username ? (
+                  <a href={`/profil/${membru.username}`} className="w-full bg-blue-600 hover:bg-blue-700 text-white text-center text-sm font-semibold py-3 rounded-xl block">Vezi Profil</a>
+                ) : (
+                  <span className="w-full bg-slate-100 text-slate-500 text-center text-sm font-semibold py-3 rounded-xl block">Profil în completare</span>
+                )}
               </div>
             ))}
           </div>

@@ -14,10 +14,19 @@ export interface AppreciationTiers {
 }
 
 export function getAppreciationTiers(total: number): AppreciationTiers {
-  const yellow = Math.min(APPRECIATION_RULES.yellowMax, Math.floor(total / APPRECIATION_RULES.yellowEvery));
+  const safeTotal = Math.max(0, total);
+  const yellow = Math.min(
+    APPRECIATION_RULES.yellowMax,
+    Math.floor(safeTotal / APPRECIATION_RULES.yellowEvery),
+  );
   const red =
-    total < APPRECIATION_RULES.redFrom
+    safeTotal < APPRECIATION_RULES.redFrom
       ? 0
-      : Math.min(APPRECIATION_RULES.redMax, Math.floor((total - APPRECIATION_RULES.redFrom) / APPRECIATION_RULES.redEvery));
-  return { yellow, red, blue: total >= APPRECIATION_RULES.blueAt };
+      : Math.min(
+          APPRECIATION_RULES.redMax,
+          Math.floor(
+            (safeTotal - APPRECIATION_RULES.redFrom) / APPRECIATION_RULES.redEvery,
+          ) + 1,
+        );
+  return { yellow, red, blue: safeTotal >= APPRECIATION_RULES.blueAt };
 }

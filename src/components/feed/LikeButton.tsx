@@ -15,10 +15,11 @@ export default function LikeButton({ state, signedIn, onToggle }: LikeButtonProp
     <button
       type="button"
       onClick={onToggle}
-      disabled={!signedIn}
       aria-pressed={liked}
       title={signedIn ? (liked ? 'Retrage aprecierea' : 'Apreciază') : 'Conectează-te pentru a aprecia'}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+        signedIn ? '' : 'bg-slate-50 text-slate-600 hover:border-brand-700 hover:text-brand-700'
+      } ${
         liked
           ? 'border-rose-200 bg-rose-50 text-rose-600'
           : 'border-slate-200 bg-white text-slate-600 hover:border-rose-200 hover:text-rose-600'

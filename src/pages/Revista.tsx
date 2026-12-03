@@ -22,12 +22,13 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import ArticleCard from '@/components/magazine/ArticleCard';
-import ArticleDetailModal from '@/components/magazine/ArticleDetailModal';
 import ReporterPublishModal from '@/components/magazine/ReporterPublishModal';
 import { initialMagazineArticles } from '@/data/demoMagazineArticles';
 import { counties } from '@/data/counties';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/use-auth';
+import { requestAccount } from '@/lib/auth-required';
+import { Link } from 'react-router-dom';
 import type { MagazineArticle, MagazineCategory } from '@/types/magazine';
 import { categoryLabels, statusLabels } from '@/types/magazine';
 
@@ -41,7 +42,6 @@ export default function Revista() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCounty, setSelectedCounty] = useState('');
-  const [activeArticle, setActiveArticle] = useState<MagazineArticle | null>(null);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<MagazineArticle | null>(null);
   const [likedArticles, setLikedArticles] = useState<Set<string>>(() => {
@@ -167,6 +167,10 @@ export default function Revista() {
 
   // Handle Like
   const handleLike = (articleId: string) => {
+    if (!user) {
+      requestAccount('aprecia un articol din Revistă');
+      return;
+    }
     setLikedArticles((prev) => {
       const next = new Set(prev);
       const isAlreadyLiked = next.has(articleId);
@@ -206,6 +210,10 @@ export default function Revista() {
   };
 
   const openNewArticleModal = () => {
+    if (!user) {
+      requestAccount('publica un reportaj, articol sau advertorial');
+      return;
+    }
     setEditingArticle(null);
     setPublishModalOpen(true);
   };
@@ -213,11 +221,6 @@ export default function Revista() {
   const openEditArticleModal = (article: MagazineArticle) => {
     setEditingArticle(article);
     setPublishModalOpen(true);
-  };
-
-  const openArticle = (article: MagazineArticle) => {
-    window.history.pushState({}, '', `/revista/${article.slug}`);
-    setActiveArticle(article);
   };
 
   const handleDeleteArticle = async (article: MagazineArticle, isMine: boolean) => {
@@ -319,43 +322,33 @@ export default function Revista() {
   return (
     <>
       <Helmet>
-        <title>
-          {activeArticle
-            ? `${activeArticle.title} | Revista Blue Card`
-            : 'Revista Construcțiilor & Șantiere în Direct | Blue Card'}
-        </title>
+        <title>Revista Construcțiilor & Șantiere în Direct | Blue Card</title>
         <meta
           name="description"
           content={
-            activeArticle
-              ? activeArticle.lead
-              : 'Jurnalul Șantierelor · Ediție Deschisă. Citește cele mai noi știri, articole și noutăți din construcții.'
+            'Jurnalul Șantierelor · Ediție Deschisă. Citește cele mai noi știri, articole și noutăți din construcții.'
           }
         />
         <meta
           property="og:title"
           content={
-            activeArticle
-              ? `${activeArticle.title} | Revista Blue Card`
-              : 'Revista Construcțiilor & Șantiere în Direct | Blue Card'
+            'Revista Construcțiilor & Șantiere în Direct | Blue Card'
           }
         />
         <meta
           property="og:description"
           content={
-            activeArticle
-              ? activeArticle.lead
-              : 'Jurnalul Șantierelor · Ediție Deschisă. Citește cele mai noi știri, articole și noutăți din construcții.'
+            'Jurnalul Șantierelor · Ediție Deschisă. Citește cele mai noi știri, articole și noutăți din construcții.'
           }
         />
         <meta
           property="og:image"
-          content={activeArticle?.image_url || 'https://bluecard.ro'}
+          content="https://bluecard.ro"
         />
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:image"
-          content={activeArticle?.image_url || 'https://bluecard.ro'}
+          content="https://bluecard.ro"
         />
       </Helmet>
 
@@ -741,10 +734,9 @@ export default function Revista() {
                     )}
 
                     <h2
-                      onClick={() => openArticle(featuredArticle)}
                       className="cursor-pointer text-2xl font-black leading-tight text-slate-900 transition hover:text-brand-700 sm:text-3xl"
                     >
-                      {featuredArticle.title}
+                      <Link to={`/revista/${featuredArticle.slug}`}>{featuredArticle.title}</Link>
                     </h2>
 
                     <p className="text-sm leading-relaxed text-slate-600 line-clamp-4">
@@ -759,13 +751,12 @@ export default function Revista() {
                         <p className="text-[11px] text-slate-500">{featuredArticle.author_role}</p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => openArticle(featuredArticle)}
+                      <Link
+                        to={`/revista/${featuredArticle.slug}`}
                         className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-brand-800"
                       >
                         Citește reportajul complet &rarr;
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -850,7 +841,6 @@ export default function Revista() {
                 <ArticleCard
                   key={article.id}
                   article={article}
-                  onReadMore={openArticle}
                   onLike={handleLike}
                   isLiked={likedArticles.has(article.id)}
                 />
@@ -859,19 +849,6 @@ export default function Revista() {
           )}
         </section>
       </main>
-
-      {/* Article Detail Reading Modal */}
-      {activeArticle && (
-        <ArticleDetailModal
-          article={activeArticle}
-          onClose={() => {
-            window.history.pushState({}, '', '/revista');
-            setActiveArticle(null);
-          }}
-          onLike={handleLike}
-          isLiked={likedArticles.has(activeArticle.id)}
-        />
-      )}
 
       {/* Reporter Publishing Modal (new or edit) */}
       {publishModalOpen && (

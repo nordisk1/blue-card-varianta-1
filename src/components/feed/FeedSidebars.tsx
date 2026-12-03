@@ -1,4 +1,4 @@
-import { ArrowUpRight, BadgeCheck, BookOpen, Building2, House, MapPin, Newspaper, Store, Users } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, BookOpen, Building2, CircleHelp, House, MapPin, Newspaper, Store, Users } from 'lucide-react';
 import { feedPhotoUrl } from '@/lib/feed-photos';
 import { listingPhotoUrl } from '@/lib/marketplace-photos';
 import type { FeedItem } from '@/types/feed';
@@ -9,6 +9,7 @@ const links = [
   { href: '/cont', label: 'Contul meu', icon: Users },
   { href: '/blue-card', label: 'Blue Card', icon: BadgeCheck },
   { href: '/feed', label: 'Flux comunitate', icon: Newspaper },
+  { href: '/comunitate/intrebari', label: 'Întrebări și răspunsuri', icon: CircleHelp },
   { href: '/marketplace', label: 'Marketplace', icon: Store },
   { href: '/sindicat', label: 'Sindicat Virtual', icon: Building2 },
   { href: '/exemple-profile', label: 'Profile demonstrative', icon: BookOpen },

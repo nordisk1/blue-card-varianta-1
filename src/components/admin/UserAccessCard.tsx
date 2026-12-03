@@ -11,6 +11,7 @@ interface AccessAssignment {
   county: string | null;
   account_category: string | null;
   is_admin: boolean;
+  is_secondary_admin: boolean;
   is_moderator: boolean;
   representative_county: string | null;
   is_blue_card_member: boolean;
@@ -66,18 +67,13 @@ export default function UserAccessCard({ currentUserId }: { currentUserId: strin
 
   const setRole = async (
     user: AccessAssignment,
-    role: 'admin' | 'moderator' | 'regional_representative',
+    role: 'administrator_secondary' | 'moderator' | 'regional_representative',
     enabled: boolean,
     county?: string,
   ) => {
     const key = `${user.user_id}:${role}`;
-    const isSelf = user.user_id === currentUserId;
-    if (role === 'admin' && !enabled && isSelf) {
-      setError('Nu poți revoca propriul acces de administrator.');
-      return;
-    }
-    if (role === 'admin' && !isSelf) {
-      const action = enabled ? 'Acorzi acces complet de administrator' : 'Revoci accesul complet de administrator';
+    if (role === 'administrator_secondary') {
+      const action = enabled ? 'Acorzi acces de administrator secundar' : 'Revoci accesul de administrator secundar';
       if (!window.confirm(`${action} pentru ${user.full_name || user.email || 'acest utilizator'}?`)) return;
     }
 
@@ -134,8 +130,9 @@ export default function UserAccessCard({ currentUserId }: { currentUserId: strin
           <div className="text-xs text-indigo-900 leading-relaxed">
             <p className="font-bold mb-1">Gestiune Roluri &amp; Delegare Acces Tabel Simplu:</p>
             <ul className="list-disc list-inside space-y-1 text-indigo-800">
-              <li><strong>Administrator complet</strong>: Primește acces deplin la panoul central Master Admin și la tabelul simplu.</li>
-              <li><strong>Moderator / Reprezentant Zonal</strong>: Primește automat acces la <a href="/admin-secret-dashboard" target="_blank" className="font-bold underline text-indigo-950">Tabelul Simplu de Utilizatori</a> (pentru a căuta membri și a activa cardurile), FĂRĂ acces la deblocări de plată sau gestiune de roluri.</li>
+              <li><strong>Administrator secundar</strong>: Poate vedea membrii și modera raportări, fără a acorda Blue Card, puncte, stele, roluri sau a șterge conturi.</li>
+              <li><strong>Moderator</strong>: Doar moderarea conținutului raportat.</li>
+              <li><strong>Reprezentant regional</strong>: Doar vizualizarea membrilor din județul atribuit.</li>
             </ul>
           </div>
         </div>
@@ -181,7 +178,12 @@ export default function UserAccessCard({ currentUserId }: { currentUserId: strin
                     )}
                     {user.is_admin && (
                       <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800">
-                        Administrator
+                        Super Administrator
+                      </span>
+                    )}
+                    {user.is_secondary_admin && (
+                      <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-800">
+                        Administrator secundar
                       </span>
                     )}
                     {user.is_moderator && (
@@ -200,16 +202,16 @@ export default function UserAccessCard({ currentUserId }: { currentUserId: strin
                 <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
                   <button
                     type="button"
-                    onClick={() => void setRole(user, 'admin', !user.is_admin)}
-                    disabled={roleLoading('admin') || (isSelf && user.is_admin)}
+                    onClick={() => void setRole(user, 'administrator_secondary', !user.is_secondary_admin)}
+                    disabled={roleLoading('administrator_secondary') || isSelf}
                     className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
-                      user.is_admin
+                      user.is_secondary_admin
                         ? 'border border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
                         : 'border border-slate-300 text-slate-700 hover:border-indigo-300 hover:text-indigo-800'
                     }`}
                   >
-                    {roleLoading('admin') ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                    {user.is_admin ? 'Revocă admin' : 'Acordă admin'}
+                    {roleLoading('administrator_secondary') ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                    {user.is_secondary_admin ? 'Revocă admin secundar' : 'Acordă admin secundar'}
                   </button>
                   <button
                     type="button"

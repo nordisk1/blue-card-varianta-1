@@ -4,11 +4,13 @@ import AppreciationBadge from '@/components/feed/AppreciationBadge';
 import { APPRECIATION_RULES } from '@/lib/appreciation';
 import { fetchMemberAppreciation, fetchProfileLikeState, toggleProfileLike } from '@/lib/likes';
 import { useAuth } from '@/lib/use-auth';
+import { requestAccount } from '@/lib/auth-required';
 
 interface ReputationCardProps {
   userId: string;
   refreshKey?: number;
   showLikeButton?: boolean;
+  readOnly?: boolean;
   onLikeChanged?: () => void;
 }
 
@@ -16,12 +18,14 @@ export default function ReputationCard({
   userId,
   refreshKey = 0,
   showLikeButton = false,
+  readOnly = false,
   onLikeChanged,
 }: ReputationCardProps) {
   const { user } = useAuth();
   const [total, setTotal] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
-  const [likeState, setLikeState] = useState(() => fetchProfileLikeState(userId, user?.id ?? null));
+  const [likeState, setLikeState] = useState({ count: 0, liked: false });
+  const [liking, setLiking] = useState(false);
   const [likeFeedback, setLikeFeedback] = useState('');
 
   const isOwner = user?.id === userId;
@@ -35,16 +39,21 @@ export default function ReputationCard({
       .catch(() => {
         if (!cancelled) setFailed(true);
       });
-    setLikeState(fetchProfileLikeState(userId, user?.id ?? null));
+    fetchProfileLikeState(userId, user?.id ?? null)
+      .then((state) => {
+        if (!cancelled) setLikeState(state);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
     return () => {
       cancelled = true;
     };
   }, [userId, user?.id, refreshKey]);
 
-  const handleToggleLike = () => {
+  const handleToggleLike = async () => {
     if (!user) {
-      setLikeFeedback('Conectează-te pentru a oferi o apreciere.');
-      setTimeout(() => setLikeFeedback(''), 3500);
+      requestAccount('aprecia acest profil');
       return;
     }
     if (isOwner) {
@@ -53,11 +62,18 @@ export default function ReputationCard({
       return;
     }
 
-    const next = toggleProfileLike(userId, user.id);
-    setLikeState(next);
-    // Reload total
-    fetchMemberAppreciation(userId).then(setTotal);
-    if (onLikeChanged) onLikeChanged();
+    setLiking(true);
+    try {
+      const next = await toggleProfileLike(userId, user.id, likeState.liked);
+      setLikeState(next);
+      setTotal(await fetchMemberAppreciation(userId));
+      onLikeChanged?.();
+    } catch {
+      setLikeFeedback('Aprecierea nu a putut fi salvată. Încearcă din nou.');
+      setTimeout(() => setLikeFeedback(''), 3500);
+    } finally {
+      setLiking(false);
+    }
   };
 
   return (
@@ -77,7 +93,8 @@ export default function ReputationCard({
           <div className="flex flex-col items-end gap-1">
             <button
               type="button"
-              onClick={handleToggleLike}
+              onClick={() => void handleToggleLike()}
+              disabled={liking}
               className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all ${
                 likeState.liked
                   ? 'border border-red-200 bg-red-50 text-red-600 shadow-sm hover:bg-red-100'
@@ -117,13 +134,13 @@ export default function ReputationCard({
             <span className="ml-2 text-base font-normal text-slate-500">aprecieri totale</span>
           </p>
           <div className="mt-3">
-            <AppreciationBadge total={total} />
+            <AppreciationBadge total={total} interactive={!readOnly} />
           </div>
         </div>
       )}
 
       <p className="mt-6 text-xs sm:text-sm leading-relaxed text-slate-500 border-t border-slate-100 pt-4">
-        Sistemul de reputație se aplică pentru orice tip de cont (persoană fizică, firmă de construcții, furnizor de cursuri sau materiale). Stelele galbene apar la fiecare{' '}
+        Aprecierile profilurilor, postărilor și anunțurilor se păstrează pe server și contribuie la aceleași steluțe de reputație. Sistemul se aplică pentru orice tip de cont. Stelele galbene apar la fiecare{' '}
         {APPRECIATION_RULES.yellowEvery.toLocaleString('ro-RO')} aprecieri (maxim {APPRECIATION_RULES.yellowMax}). Stelele
         roșii apar după {APPRECIATION_RULES.redFrom.toLocaleString('ro-RO')} aprecieri (la fiecare{' '}
         {APPRECIATION_RULES.redEvery.toLocaleString('ro-RO')}, maxim {APPRECIATION_RULES.redMax}). Steaua Blue Card se

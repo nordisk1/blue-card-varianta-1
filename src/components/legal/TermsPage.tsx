@@ -305,6 +305,12 @@ export default function TermsPage() {
             Prezentele termeni și condiții reglementează utilizarea platformei Blue Card. Prin crearea unui cont sau
             prin trimiterea unei cereri, confirmi că i-ai citit și că îi accepți.
           </p>
+          <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">
+            <strong>Avertisment:</strong> Blue Card și Sindicatul Virtual sunt servicii
+            digitale private, virtuale și neoficiale. Nu sunt instituții de stat,
+            organizații sindicale recunoscute legal, calificări ori autorizații
+            profesionale.
+          </div>
 
           <div className="mt-8 space-y-8 sm:mt-10 sm:space-y-10">
             {sections.map((section) => (

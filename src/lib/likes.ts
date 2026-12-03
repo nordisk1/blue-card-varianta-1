@@ -83,65 +83,56 @@ export interface ProfileLikeState {
   liked: boolean;
 }
 
-export function fetchProfileLikeState(profileUserId: string, currentUserId: string | null): ProfileLikeState {
-  if (typeof window === 'undefined') return { count: 0, liked: false };
-  try {
-    const raw = localStorage.getItem(`blue_card_profile_likes_${profileUserId}`);
-    const voters: string[] = raw ? JSON.parse(raw) : [];
-    return {
-      count: voters.length,
-      liked: currentUserId ? voters.includes(currentUserId) : false,
-    };
-  } catch {
-    return { count: 0, liked: false };
+export async function fetchProfileLikeState(
+  profileUserId: string,
+  currentUserId: string | null,
+): Promise<ProfileLikeState> {
+  const { count, error } = await supabase
+    .from('profile_appreciations')
+    .select('*', { count: 'exact', head: true })
+    .eq('profile_user_id', profileUserId);
+  if (error) throw new Error(error.message);
+
+  let liked = false;
+  if (currentUserId) {
+    const { data, error: likeError } = await supabase
+      .from('profile_appreciations')
+      .select('user_id')
+      .eq('profile_user_id', profileUserId)
+      .eq('user_id', currentUserId)
+      .maybeSingle();
+    if (likeError) throw new Error(likeError.message);
+    liked = Boolean(data);
   }
+
+  return { count: count ?? 0, liked };
 }
 
-export function toggleProfileLike(profileUserId: string, currentUserId: string): ProfileLikeState {
-  if (typeof window === 'undefined') return { count: 0, liked: false };
-  try {
-    const key = `blue_card_profile_likes_${profileUserId}`;
-    const raw = localStorage.getItem(key);
-    let voters: string[] = raw ? JSON.parse(raw) : [];
-    const alreadyLiked = voters.includes(currentUserId);
-    if (alreadyLiked) {
-      voters = voters.filter((id) => id !== currentUserId);
-    } else {
-      voters.push(currentUserId);
-    }
-    localStorage.setItem(key, JSON.stringify(voters));
-    return {
-      count: voters.length,
-      liked: !alreadyLiked,
-    };
-  } catch {
-    return { count: 0, liked: false };
+export async function toggleProfileLike(
+  profileUserId: string,
+  currentUserId: string,
+  currentlyLiked: boolean,
+): Promise<ProfileLikeState> {
+  if (currentlyLiked) {
+    const { error } = await supabase
+      .from('profile_appreciations')
+      .delete()
+      .eq('profile_user_id', profileUserId)
+      .eq('user_id', currentUserId);
+    if (error) throw new Error(error.message);
+  } else {
+    const { error } = await supabase
+      .from('profile_appreciations')
+      .insert({ profile_user_id: profileUserId, user_id: currentUserId });
+    if (error) throw new Error(error.message);
   }
+
+  return fetchProfileLikeState(profileUserId, currentUserId);
 }
 
 export async function fetchMemberAppreciation(userId: string): Promise<number> {
-  let base = 0;
-  try {
-    const totals = await fetchAppreciation([userId]);
-    base = totals.get(userId) ?? 0;
-  } catch {
-    base = 0;
-  }
-
-  // Include direct profile likes and positive reviews boost
-  if (typeof window !== 'undefined') {
-    try {
-      const rawLikes = localStorage.getItem(`blue_card_profile_likes_${userId}`);
-      const voters: string[] = rawLikes ? JSON.parse(rawLikes) : [];
-      const rawBoost = localStorage.getItem(`blue_card_reputation_boost_${userId}`);
-      const boost = Number(rawBoost || '0');
-      return base + voters.length + boost;
-    } catch {
-      return base;
-    }
-  }
-
-  return base;
+  const totals = await fetchAppreciation([userId]);
+  return totals.get(userId) ?? 0;
 }
 
 function toLikeStates(ids: string[], counts: Map<string, number>, liked: Set<string>): Map<string, LikeState> {

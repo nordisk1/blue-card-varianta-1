@@ -10,7 +10,13 @@ interface MemberProfile {
   account_category: string;
 }
 
-export default function MembersCard({ allowedCounty }: { allowedCounty?: string }) {
+export default function MembersCard({
+  allowedCounty,
+  readOnly = false,
+}: {
+  allowedCounty?: string;
+  readOnly?: boolean;
+}) {
   const [profiles, setProfiles] = useState<MemberProfile[]>([]);
   const [memberIds, setMemberIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
@@ -20,15 +26,18 @@ export default function MembersCard({ allowedCounty }: { allowedCounty?: string 
 
   useEffect(() => {
     let cancelled = false;
-    let profileQuery = supabase
-      .from('profiles')
-      .select('user_id, full_name, county, account_category')
-      .order('full_name');
-    if (allowedCounty) profileQuery = profileQuery.eq('county', allowedCounty);
+    const profileRequest = allowedCounty
+      ? supabase.rpc('get_regional_profiles')
+      : supabase
+          .from('profiles')
+          .select('user_id, full_name, county, account_category')
+          .order('full_name');
 
     Promise.all([
-      profileQuery,
-      supabase.from('blue_card_members').select('user_id'),
+      profileRequest,
+      readOnly
+        ? Promise.resolve({ data: [], error: null })
+        : supabase.from('blue_card_members').select('user_id'),
     ]).then(([profileRes, memberRes]) => {
       if (cancelled) return;
       if (profileRes.error || memberRes.error) {
@@ -42,7 +51,7 @@ export default function MembersCard({ allowedCounty }: { allowedCounty?: string 
     return () => {
       cancelled = true;
     };
-  }, [allowedCounty]);
+  }, [allowedCounty, readOnly]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -81,9 +90,11 @@ export default function MembersCard({ allowedCounty }: { allowedCounty?: string 
             Membri cu Blue Card
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            {allowedCounty
-              ? `Poți gestiona membrii Blue Card din județul ${allowedCounty}.`
-              : 'Doar membrii activi pot publica anunțuri în marketplace.'}
+            {readOnly
+              ? allowedCounty
+                ? `Acces de citire pentru profilele din județul ${allowedCounty}.`
+                : 'Acces de citire la profilele publice.'
+              : 'Activează sau revocă Blue Card direct din lista membrilor.'}
           </p>
         </div>
         <div className="relative w-full sm:w-72">
@@ -124,7 +135,7 @@ export default function MembersCard({ allowedCounty }: { allowedCounty?: string 
                     {profile.county} · {profile.account_category === 'company' ? 'Firmă' : 'Persoană fizică'}
                   </p>
                 </div>
-                <button
+                {!readOnly && <button
                   type="button"
                   onClick={() => void toggleMembership(profile.user_id)}
                   disabled={busy}
@@ -136,7 +147,7 @@ export default function MembersCard({ allowedCounty }: { allowedCounty?: string 
                 >
                   {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                   {isMember ? 'Membru activ · Revocă' : 'Acordă card'}
-                </button>
+                </button>}
               </li>
             );
           })}

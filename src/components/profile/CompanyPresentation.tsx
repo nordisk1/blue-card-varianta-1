@@ -11,6 +11,7 @@ import {
   GraduationCap,
   Package,
   UserRound,
+  BadgeCheck,
 } from 'lucide-react';
 import type { Profile } from '@/types/profile';
 import { COMPANY_TYPE_LABELS } from '@/types/profile';
@@ -42,11 +43,18 @@ interface CoursePost {
 interface CompanyPresentationProps {
   profile: Profile;
   canEdit: boolean;
+  readOnly?: boolean;
   onEdit: () => void;
   onAvatarChange: (avatarUrl: string) => void;
 }
 
-export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatarChange }: CompanyPresentationProps) {
+export default function CompanyPresentation({
+  profile,
+  canEdit,
+  readOnly = false,
+  onEdit,
+  onAvatarChange,
+}: CompanyPresentationProps) {
   const [products, setProducts] = useState<CompanyProduct[]>([]);
   const [courses, setCourses] = useState<CoursePost[]>([]);
   const [showcaseStatus, setShowcaseStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -119,6 +127,12 @@ export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatar
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   {typeLabel}
                 </span>
+                {profile.blue_card_active && (
+                  <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-bold text-emerald-100">
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                    Companie verificată
+                  </span>
+                )}
               </div>
             </div>
             {canEdit && (
@@ -139,6 +153,14 @@ export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatar
             {location}
             {profile.founded_year && <span>· Din {profile.founded_year}</span>}
           </p>
+          {profile.blue_card_active && !readOnly && (
+            <a
+              href="#solicitare-colaborare"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-amber-300"
+            >
+              Solicită o colaborare
+            </a>
+          )}
 
           <div className="mt-8 flex flex-wrap gap-3">
             {canEdit && (
@@ -149,14 +171,14 @@ export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatar
                 onUploaded={onAvatarChange}
               />
             )}
-            <a
+            {!readOnly && <a
               href={`tel:${profile.phone.replace(/\s+/g, '')}`}
               className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-900 transition-all hover:-translate-y-0.5 hover:shadow-md"
             >
               <Phone className="h-4 w-4" />
               Sună acum
-            </a>
-            {profile.email && (
+            </a>}
+            {profile.email && !readOnly && (
               <a
                 href={`mailto:${profile.email}`}
                 className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
@@ -165,7 +187,7 @@ export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatar
                 Trimite email
               </a>
             )}
-            {profile.website && websiteHost && (
+            {profile.website && websiteHost && !readOnly && (
               <a
                 href={profile.website}
                 target="_blank"
@@ -224,10 +246,23 @@ export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatar
                   <Package className="h-5 w-5 text-brand-700" />
                   Produse disponibile
                 </h2>
-                <a href="/marketplace" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
+                {!readOnly && <a href="/marketplace" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
                   Vezi Marketplace
-                </a>
+                </a>}
               </div>
+              {profile.blue_card_active && !readOnly && (
+                <section id="solicitare-colaborare" className="scroll-mt-24 rounded-2xl border border-amber-200 bg-amber-50 p-6">
+                  <h2 className="text-xl font-bold text-slate-900">Solicită colaborarea companiei</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                    Folosește datele de contact afișate de compania verificată pentru a descrie proiectul,
+                    locația, perioada și serviciul necesar. Blue Card nu este parte în contract.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <a href={`tel:${profile.phone.replace(/\s+/g, '')}`} className="rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white">Sună compania</a>
+                    {profile.email && <a href={`mailto:${profile.email}`} className="rounded-full border border-brand-700 px-5 py-2.5 text-sm font-semibold text-brand-700">Trimite email</a>}
+                  </div>
+                </section>
+              )}
               {showcaseStatus === 'loading' ? (
                 <p className="mt-4 text-sm text-slate-500">Se încarcă produsele...</p>
               ) : showcaseStatus === 'error' ? (
@@ -237,7 +272,9 @@ export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatar
                   {products.map((product) => (
                     <a
                       key={product.id}
-                      href="/marketplace"
+                      href={readOnly ? undefined : '/marketplace'}
+                      tabIndex={readOnly ? -1 : undefined}
+                      aria-disabled={readOnly || undefined}
                       className="overflow-hidden rounded-xl border border-slate-200 transition-shadow hover:shadow-md"
                     >
                       {product.photos[0] && (
@@ -274,9 +311,9 @@ export default function CompanyPresentation({ profile, canEdit, onEdit, onAvatar
                   <GraduationCap className="h-5 w-5 text-brand-700" />
                   Cursuri și programe de formare
                 </h2>
-                <a href="/feed?filter=course" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
+                {!readOnly && <a href="/feed?filter=course" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
                   Vezi cursurile din feed
-                </a>
+                </a>}
               </div>
               {showcaseStatus === 'loading' ? (
                 <p className="mt-4 text-sm text-slate-500">Se încarcă cursurile...</p>

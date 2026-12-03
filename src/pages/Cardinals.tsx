@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Users, GraduationCap, Award, CheckCircle2, ChevronDown, Lock, ExternalLink } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/use-auth';
 
-interface CardinalsProps {
-  userHasBlueCardAccount?: boolean;
-}
-
-export default function CardinalsPage({ userHasBlueCardAccount = true }: CardinalsProps) {
+export default function CardinalsPage() {
+  const { user, profile } = useAuth();
+  const userHasBlueCardAccount = Boolean(user && profile?.blue_card_active);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [formData, setFormData] = useState({ curs: '', telefon: '', mesaj: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -20,14 +20,16 @@ export default function CardinalsPage({ userHasBlueCardAccount = true }: Cardina
     e.preventDefault();
     if (!userHasBlueCardAccount) return;
     setIsSubmitting(true);
+    setSubmitStatus(null);
     try {
-      const response = await fetch('/api/cardinals-inscrieri', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, userEmail: 'extras-din-sesiune-bluecard@email.com' })
+      const { error } = await supabase.from('cardinals_applications').insert({
+        course: formData.curs,
+        phone: formData.telefon.trim(),
+        message: formData.mesaj.trim() || null,
       });
-      if (response.ok) setSubmitStatus('success');
-      else setSubmitStatus('error');
+      if (error) throw error;
+      setSubmitStatus('success');
+      setFormData({ curs: '', telefon: '', mesaj: '' });
     } catch {
       setSubmitStatus('error');
     }
@@ -104,7 +106,7 @@ export default function CardinalsPage({ userHasBlueCardAccount = true }: Cardina
               {dropdownOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-slate-100 rounded-xl shadow-lg py-2">
                   <a href="#cursuri" className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600">Cursuri Calificare</a>
-                  <a href="#chestionare" className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600">Chestionare Auto-Evaluare</a>
+                  <a href="/chestionare" className="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-600">Chestionare Auto-Evaluare</a>
                 </div>
               )}
             </div>
@@ -221,9 +223,9 @@ export default function CardinalsPage({ userHasBlueCardAccount = true }: Cardina
                   <p className="text-slate-400 text-xs max-w-xs mb-4">
                     Pentru a trimite datele direct în baza de date, trebuie să ai un cont activ și verificat pe platforma noastră.
                   </p>
-                  <button type="button" className="bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                  <a href="/cont?mode=signin&redirect=/cardinals%23inscrieri" className="bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
                     Autentificare / Înregistrare
-                  </button>
+                  </a>
                 </div>
               )}
 

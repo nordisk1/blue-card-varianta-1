@@ -58,8 +58,9 @@ export default function AdminPage() {
         return;
       }
 
-      const hasAdminAccess = Boolean(adminData);
-      setIsAdmin(hasAdminAccess);
+      const hasSuperAdminAccess =
+        Boolean(adminData) && session.user.email?.toLowerCase() === 'nordiskgrup@gmail.com';
+      setIsAdmin(hasSuperAdminAccess);
 
       const { data: roleData, error: roleError } = await supabase
         .from('user_access_roles')
@@ -67,14 +68,14 @@ export default function AdminPage() {
         .eq('user_id', session.user.id);
 
       if (cancelled) return;
-      if (roleError && !hasAdminAccess) {
+      if (roleError && !hasSuperAdminAccess) {
         setAccess('error');
         return;
       }
 
       const assignedRoles = (roleData ?? []) as AdminRole[];
       setRoles(assignedRoles);
-      setAccess(hasAdminAccess || assignedRoles.length > 0 ? 'granted' : 'denied');
+      setAccess(hasSuperAdminAccess || assignedRoles.length > 0 ? 'granted' : 'denied');
     };
 
     void checkAccess().catch(() => {

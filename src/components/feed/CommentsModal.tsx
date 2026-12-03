@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, Flag, Loader2, Send, Trash2, X } from 'lucide-react';
 import { addComment, deleteComment, fetchComments, type CommentTarget, type FeedComment } from '@/lib/comments';
 import ReportModal from '@/components/feed/ReportModal';
+import { requestAccount } from '@/lib/auth-required';
 
 interface CommentsModalProps {
   target: CommentTarget;
@@ -200,7 +201,13 @@ export default function CommentsModal({ target, title, currentUserId, onClose }:
               </button>
             </form>
           ) : (
-            <p className="text-center text-sm text-slate-600">Conectează-te pentru a comenta.</p>
+            <button
+              type="button"
+              onClick={() => requestAccount('scrie un comentariu')}
+              className="w-full rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white hover:bg-brand-800"
+            >
+              Creează cont pentru a comenta
+            </button>
           )}
         </div>
       </div>

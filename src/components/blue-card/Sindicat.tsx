@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, Award, CheckCircle2, Loader2, LockKeyhole, Scale, Users, AlertTriangle, Vote, MessageSquare, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { ArrowLeft, Loader2, LockKeyhole, Scale, Users, AlertTriangle, Vote, MessageSquare, ShieldCheck } from 'lucide-react';
 import BrandLogo from '@/components/layout/BrandLogo';
 import FormError from '@/components/admin/FormError';
 import { useAuth } from '@/lib/use-auth';
@@ -38,7 +38,7 @@ export default function SindicatPage() {
   const inputClass =
     'mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-brand-700';
   // Încarcă cazurile active din Supabase
-  const fetchCases = async () => {
+  const fetchCases = useCallback(async () => {
     if (!user || !hasAccess) return;
     setLoadingCases(true);
     try {
@@ -59,7 +59,7 @@ export default function SindicatPage() {
 
       const votedCaseIds = new Set(userVotes?.map(v => v.case_id));
 
-      const formattedCases = (casesData || []).map((c: any) => ({
+      const formattedCases = (casesData || []).map((c) => ({
         id: c.id,
         defendant_name: c.defendant_name,
         initiator_name: c.initiator_name,
@@ -72,18 +72,18 @@ export default function SindicatPage() {
       }));
 
       setCases(formattedCases);
-    } catch (err: any) {
+    } catch {
       setError('Nu am putut încărca sesizările din baza de date.');
     } finally {
       setLoadingCases(false);
     }
-  };
+  }, [hasAccess, user]);
 
   useEffect(() => {
     if (!authLoading && user && hasAccess) {
       void fetchCases();
     }
-  }, [authLoading, user, hasAccess]);
+  }, [authLoading, user, hasAccess, fetchCases]);
 
   const handleCreateCase = async (e: FormEvent) => {
     e.preventDefault();
@@ -111,8 +111,8 @@ export default function SindicatPage() {
       setMotive('');
       setNotice('Sesizarea a fost publicată cu succes în Sindicat.');
       void fetchCases();
-    } catch (err: any) {
-      setError(err.message || 'Eroare la salvarea cazului.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Eroare la salvarea cazului.');
     } finally {
       setSubmittingCase(false);
     }
@@ -129,7 +129,7 @@ export default function SindicatPage() {
       if (updateError) throw updateError;
       setDefenseInput('');
       void fetchCases();
-    } catch (err) {
+    } catch {
       setError('Nu s-a putut salva dreptul la replică.');
     }
   };
@@ -156,7 +156,7 @@ export default function SindicatPage() {
 
       if (updateError) throw updateError;
       void fetchCases();
-    } catch (err) {
+    } catch {
       alert('Ai votat deja în cadrul acestei sesizări.');
     }
   };

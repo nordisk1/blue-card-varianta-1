@@ -1,7 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Hammer, HeartHandshake, Mail, ShieldCheck, Sparkles } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
 
 const contactSubjects = [
   'Colaborare',
@@ -70,7 +68,6 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900 antialiased">
-      <Navbar />
       <main>
         <section className="relative isolate flex min-h-[72svh] items-end overflow-hidden bg-slate-950 pt-24">
           <img
@@ -94,6 +91,11 @@ export default function AboutPage() {
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-200">
               Pentru meserie. Pentru client. Pentru omul care muncește. Blue Card s-a născut din dorința de a apropia
               oamenii care cred că lucrurile bine făcute încă au valoare.
+            </p>
+            <p className="mt-4 max-w-2xl rounded-xl border border-white/15 bg-slate-950/35 px-4 py-3 text-sm leading-relaxed text-slate-200 backdrop-blur-sm">
+              Blue Card și Sindicatul Virtual sunt servicii digitale private și
+              neoficiale. Nu reprezintă o instituție publică, un sindicat legal sau o
+              autorizație profesională.
             </p>
             <a
               href="#poveste"
@@ -270,7 +272,6 @@ export default function AboutPage() {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

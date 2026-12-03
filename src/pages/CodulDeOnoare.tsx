@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShieldCheck, 
   Award, 
   Users, 
-  Star, 
   AlertTriangle, 
   ArrowRight, 
   CheckSquare, 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { MapPin, Phone, Wrench, Calendar, Briefcase, ArrowLeft, AlertCircle } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { MapPin, Phone, Wrench, Calendar, Briefcase, ArrowLeft, AlertCircle, BadgeCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/use-auth';
 import type { Profile, PortfolioWorkWithPhotos } from '@/types/profile';
@@ -20,6 +21,9 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
   const [notFound, setNotFound] = useState(false);
   const [editing, setEditing] = useState(false);
   const { user } = useAuth();
+  const { search } = useLocation();
+  const readOnlyPreview =
+    new URLSearchParams(search).get('preview') === '1';
 
   useEffect(() => {
     let cancelled = false;
@@ -178,7 +182,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
   }
 
   const isCompany = profile.account_category === 'company';
-  const isOwner = user?.id === profile.user_id;
+  const isOwner = !readOnlyPreview && user?.id === profile.user_id;
 
   const handleAvatarChange = (avatarUrl: string) => {
     setProfile((prev) => (prev ? { ...prev, avatar_url: avatarUrl } : prev));
@@ -200,17 +204,32 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
       </header>
 
       <main className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+        {readOnlyPreview && (
+          <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-800">
+            Profil recomandat · vizualizare informativă, fără opțiuni de editare,
+            apreciere sau recenzie.
+          </div>
+        )}
         {isCompany ? (
           <CompanyPresentation
             profile={profile}
             canEdit={isOwner}
+            readOnly={readOnlyPreview}
             onEdit={() => setEditing(true)}
             onAvatarChange={handleAvatarChange}
           />
         ) : (
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm font-semibold uppercase tracking-widest text-brand-700">Profil meseriaș</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-semibold uppercase tracking-widest text-brand-700">Profil meseriaș</p>
+                {profile.blue_card_active && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                    <BadgeCheck className="h-3.5 w-3.5" />
+                    Profil Blue Card verificat
+                  </span>
+                )}
+              </div>
               {isOwner && (
                 <button
                   type="button"
@@ -265,10 +284,14 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
         )}
 
         <div className="mt-8">
-          <ReputationCard userId={profile.user_id} showLikeButton={true} />
+          <ReputationCard
+            userId={profile.user_id}
+            showLikeButton={!readOnlyPreview}
+            readOnly={readOnlyPreview}
+          />
         </div>
 
-        {editing && (
+        {editing && !readOnlyPreview && (
           <ProfileEditModal
             profile={profile}
             onClose={() => setEditing(false)}
@@ -279,12 +302,14 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
           />
         )}
 
-        <ReviewsSection
-          sellerId={profile.user_id}
-          sellerName={profile.full_name}
-          accountCategory={profile.account_category}
-          companyType={profile.company_type}
-        />
+        {!readOnlyPreview && (
+          <ReviewsSection
+            sellerId={profile.user_id}
+            sellerName={profile.full_name}
+            accountCategory={profile.account_category}
+            companyType={profile.company_type}
+          />
+        )}
 
         {/* Portfolio */}
         {(works.length > 0 || (isCompany && profile.company_type === 'construction_company')) && (

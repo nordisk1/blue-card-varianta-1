@@ -1,6 +1,9 @@
 import type { AccountType } from '@/data/accountPlans';
 
-export type AdminRoleKey = 'moderator' | 'regional_representative';
+export type AdminRoleKey =
+  | 'administrator_secondary'
+  | 'moderator'
+  | 'regional_representative';
 
 export interface AdminRole {
   role_key: AdminRoleKey;

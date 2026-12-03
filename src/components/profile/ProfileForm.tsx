@@ -89,6 +89,7 @@ export default function ProfileForm({ existing, onDone }: ProfileFormProps) {
       county,
       city: city.trim() || null,
       bio: bio.trim() || null,
+      profile_completed: true,
     };
 
     if (isCompany) {

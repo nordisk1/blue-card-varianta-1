@@ -37,10 +37,24 @@ export default function AdminDashboard({
   roles,
   onSignOut,
 }: AdminDashboardProps) {
-  const [activeSection, setActiveSection] = useState<AdminSection>('requests');
-  const canModerate = isAdmin || roles.some((role) => role.role_key === 'moderator');
+  const isSecondaryAdmin = roles.some((role) => role.role_key === 'administrator_secondary');
+  const canModerate =
+    isAdmin ||
+    isSecondaryAdmin ||
+    roles.some((role) => role.role_key === 'moderator');
   const regionalRole = roles.find((role) => role.role_key === 'regional_representative');
-  const canManageMembers = isAdmin || Boolean(regionalRole?.county);
+  const canViewMembers = isAdmin || isSecondaryAdmin || Boolean(regionalRole?.county);
+  const [activeSection, setActiveSection] = useState<AdminSection>(() => {
+    if (isAdmin) return 'requests';
+    return regionalRole && !isSecondaryAdmin && !canModerate ? 'profiles' : 'moderation';
+  });
+  const roleLabel = isAdmin
+    ? 'Super Administrator'
+    : isSecondaryAdmin
+      ? 'Administrator secundar'
+      : regionalRole
+        ? 'Reprezentant regional'
+        : 'Moderator';
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
@@ -50,7 +64,7 @@ export default function AdminDashboard({
           <div className="flex items-center gap-4">
             <BrandLogo />
             <span className="hidden rounded-full bg-brand-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-700 sm:inline-block">
-              {isAdmin ? 'Master Administrator' : 'Moderator / Reprezentant Delegat'}
+              {roleLabel}
             </span>
           </div>
 
@@ -78,10 +92,10 @@ export default function AdminDashboard({
         </div>
 
         {/* Tab Navigation Menu */}
-        {isAdmin && (
+        {canViewMembers || canModerate ? (
           <div className="border-t border-slate-100 bg-slate-50/50">
             <div className="mx-auto flex max-w-7xl items-center space-x-1 overflow-x-auto px-5 py-2 sm:px-8 text-nowrap">
-              <button
+              {canModerate && <button
                 type="button"
                 onClick={() => setActiveSection('requests')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
@@ -92,9 +106,9 @@ export default function AdminDashboard({
               >
                 <CreditCard className="h-4 w-4" />
                 Cereri Plată
-              </button>
+              </button>}
 
-              <button
+              {isAdmin && <button
                 type="button"
                 onClick={() => setActiveSection('verifications')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
@@ -105,9 +119,9 @@ export default function AdminDashboard({
               >
                 <ShieldCheck className="h-4 w-4" />
                 Dosare Verificare
-              </button>
+              </button>}
 
-              <button
+              {(isAdmin || isSecondaryAdmin || regionalRole) && <button
                 type="button"
                 onClick={() => setActiveSection('profiles')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
@@ -118,9 +132,9 @@ export default function AdminDashboard({
               >
                 <Users className="h-4 w-4" />
                 Tabel Membri
-              </button>
+              </button>}
 
-              <button
+              {isAdmin && <button
                 type="button"
                 onClick={() => setActiveSection('members')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
@@ -131,9 +145,9 @@ export default function AdminDashboard({
               >
                 <Users className="h-4 w-4" />
                 Roluri & Admin
-              </button>
+              </button>}
 
-              <button
+              {isAdmin && <button
                 type="button"
                 onClick={() => setActiveSection('moderation')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
@@ -144,9 +158,9 @@ export default function AdminDashboard({
               >
                 <ShieldAlert className="h-4 w-4" />
                 Moderare
-              </button>
+              </button>}
 
-              <button
+              {isAdmin && <button
                 type="button"
                 onClick={() => setActiveSection('points')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
@@ -157,9 +171,9 @@ export default function AdminDashboard({
               >
                 <Gift className="h-4 w-4" />
                 Marketplace
-              </button>
+              </button>}
 
-              <button
+              {isAdmin && <button
                 type="button"
                 onClick={() => setActiveSection('system')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
@@ -170,10 +184,10 @@ export default function AdminDashboard({
               >
                 <Activity className="h-4 w-4" />
                 Sistem
-              </button>
+              </button>}
             </div>
           </div>
-        )}
+        ) : null}
       </header>
 
       {/* Main Content Area */}
@@ -245,8 +259,13 @@ export default function AdminDashboard({
         {/* Non-admin roles view */}
         {!isAdmin && (
           <div className="space-y-8">
-            {canManageMembers && <MembersCard allowedCounty={regionalRole?.county ?? undefined} />}
-            {canModerate && <ModerationCard />}
+            {(canViewMembers && activeSection === 'profiles') && (
+              <MembersCard
+                allowedCounty={regionalRole?.county ?? undefined}
+                readOnly
+              />
+            )}
+            {canModerate && activeSection === 'moderation' && <ModerationCard />}
           </div>
         )}
       </main>

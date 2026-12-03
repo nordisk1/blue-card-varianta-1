@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
-Disallow: /admin
+Disallow: /admin-secret-dashboard
 Disallow: /cont
+Disallow: /create-profile
+Disallow: /comanda-card
 
 Sitemap: https://bluecard.ro/sitemap.xml
+Sitemap: https://bluecard.ro/api/sitemap

@@ -7,17 +7,16 @@ import {
 } from 'lucide-react';
 import type { MagazineArticle } from '@/types/magazine';
 import { categoryLabels } from '@/types/magazine';
+import { Link } from 'react-router-dom';
 
 interface ArticleCardProps {
   article: MagazineArticle;
-  onReadMore: (article: MagazineArticle) => void;
   onLike?: (id: string) => void;
   isLiked?: boolean;
 }
 
 export default function ArticleCard({
   article,
-  onReadMore,
   onLike,
   isLiked = false,
 }: ArticleCardProps) {
@@ -73,13 +72,9 @@ export default function ArticleCard({
 
         {/* Title */}
         <h3
-          onClick={() => {
-            window.history.pushState({}, '', `/revista/${article.slug}`);
-            onReadMore(article);
-          }}
           className="mt-2 cursor-pointer text-lg font-bold leading-snug text-slate-900 transition hover:text-brand-700 line-clamp-2"
         >
-          {article.title}
+          <Link to={`/revista/${article.slug}`}>{article.title}</Link>
         </h3>
 
         {/* Lead */}
@@ -112,16 +107,12 @@ export default function ArticleCard({
                 <span>{(article.likes_count ?? 0) + (isLiked ? 1 : 0)}</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  window.history.pushState({}, '', `/revista/${article.slug}`);
-                  onReadMore(article);
-                }}
+              <Link
+                to={`/revista/${article.slug}`}
                 className="font-bold text-brand-700 transition hover:text-brand-900 hover:underline"
               >
                 Citește &rarr;
-              </button>
+              </Link>
             </div>
           </div>
         </div>

@@ -1,38 +1,64 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  GraduationCap, ShieldCheck, CheckCircle2, QrCode, Users, ChevronDown, 
-  Award, Compass, Briefcase, HelpCircle, BookOpen, Rss, Landmark 
+  ShieldCheck, QrCode, Users, ChevronDown,
+  Award, Compass, Briefcase, BookOpen, Rss, Landmark
 } from 'lucide-react';
 import { useAuth } from '@/lib/use-auth';
 import { supabase } from '@/lib/supabase';
 
-const RECOMMENDATIONS = [
-  { id: 1, name: "Andrei Ionescu", role: "Instalator", initial: "AI" },
-  { id: 2, name: "Mihai Popa", role: "Electrician", initial: "MP" },
-  { id: 3, name: "Elena Radu", role: "Designer", initial: "ER" }
-];
+interface RecommendedProfile {
+  user_id: string;
+  full_name: string;
+  profession: string | null;
+  avatar_url: string | null;
+  slug: string;
+  account_category: 'individual' | 'company';
+}
 
 export default function HeroSection() {
   const { user, profile } = useAuth();
-  const [isAdmin, setIsAdmin] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [recommendations, setRecommendations] = useState<RecommendedProfile[]>([]);
+  const isAdmin =
+    Boolean(profile) &&
+    user?.email?.toLowerCase() === 'nordiskgrup@gmail.com';
 
-  const displayName = profile?.full_name || (user ? 'Membru Blue Card' : 'Mihai Popescu');
-  const jobTitle = profile?.profession || 'Dulgher-Tâmplar, Electrician';
-  const subCode = profile?.user_id ? profile.user_id.slice(0, 8).toUpperCase() : 'BC-77892';
+  const displayName = profile?.full_name || (user ? 'Membru Blue Card' : 'PREVIEW CARD');
+  const jobTitle =
+    profile?.profession ||
+    (profile?.account_category === 'company'
+      ? 'Reprezentant companie'
+      : 'Profesioniști verificați în construcții');
+  const subCode = profile?.user_id ? profile.user_id.slice(0, 8).toUpperCase() : 'BC · PREVIEW';
   const times = { fontFamily: '"Times New Roman", Times, serif' };
 
   useEffect(() => {
-    if (!user) return setIsAdmin(false);
-    let isMounted = true;
-    supabase.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
-      .then(({ data }) => {
-        if (isMounted) setIsAdmin(Boolean(data));
-      });
-    return () => { isMounted = false; };
-  }, [user]);
+    let cancelled = false;
+
+    const loadRecommendations = async () => {
+      let query = supabase
+        .from('profiles')
+        .select('user_id, full_name, profession, avatar_url, slug, account_category')
+        .eq('profile_completed', true)
+        .eq('account_status', 'active')
+        .not('slug', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(user?.id ? 4 : 3);
+
+      if (user?.id) query = query.neq('user_id', user.id);
+
+      const { data, error } = await query;
+      if (cancelled || error) return;
+      setRecommendations((data as RecommendedProfile[] | null)?.slice(0, 3) ?? []);
+    };
+
+    void loadRecommendations();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   return (
     <section className="relative min-h-screen bg-[#060b13] text-white flex flex-col justify-center px-4 py-8 overflow-hidden font-sans select-none">
@@ -53,20 +79,26 @@ export default function HeroSection() {
             Platforma se află în faza de testare și este supusă modificărilor ulterioare.
           </p>
         </div>
-        {/* Card Realist Stilizat (Suprapunere peste Imaginea din Public) */}
+        {/* Card stilizat fără date fictive rasterizate */}
         <div className="relative aspect-[1.91/1] w-full rounded-2xl border border-blue-900/40 bg-[#091524] text-left shadow-2xl overflow-hidden group">
-          {/* Imaginea de fundal oficială a cardului */}
-          <img 
-            src="/card-fizic.jpg" 
-            alt="Blue Card Background" 
-            className="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-[1.01]" 
+          <div className="absolute inset-0 bg-gradient-to-br from-[#12385c] via-[#071727] to-[#020b15]" />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-25"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(93,185,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(93,185,255,.18) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+              maskImage: 'linear-gradient(to bottom right, black, transparent 72%)',
+            }}
           />
-          
-          {/* Overlay pentru contrast textil */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />
+          <div className="pointer-events-none absolute -right-12 -top-20 h-52 w-52 rounded-full border-[18px] border-sky-400/10" />
+          <div className="pointer-events-none absolute -right-2 -top-8 h-32 w-32 rotate-45 border border-blue-300/15" />
+          <div className="pointer-events-none absolute bottom-4 left-8 h-20 w-20 rounded-full bg-blue-500/10 blur-2xl" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950/60 to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 group-hover:translate-x-[300%]" />
 
           {/* Conținutul Cardului (Datele Dinamice Suprapuse) */}
-          <div className="absolute inset-0 p-5 flex flex-col justify-between text-white font-sans tracking-wide">
+          <div className="absolute inset-0 flex flex-col justify-between p-5 font-sans tracking-wide text-white">
             
             {/* Header: Logo & Branding text */}
             <div className="flex justify-between items-start">
@@ -82,11 +114,16 @@ export default function HeroSection() {
 
             {/* Secțiunea Centrală: Datele de Identificare */}
             <div className="space-y-1 my-auto">
-              <div className="text-[10px] sm:text-xs font-medium uppercase text-slate-200">
+              <div className="text-[10px] font-medium uppercase text-slate-100 sm:text-xs">
                 <span className="text-slate-400 font-light text-[9px] block">NUME:</span> {displayName}
               </div>
-              <div className="text-[9px] sm:text-[10px] font-medium text-slate-200">
-                <span className="text-slate-400 font-light text-[8px] block">STATUT:</span> {profile?.blue_card_active ? 'BLUE CARD ACTIV' : 'PREZENTARE'}
+              <div className="text-[9px] font-medium text-slate-200 sm:text-[10px]">
+                <span className="text-slate-400 font-light text-[8px] block">STATUT:</span>{' '}
+                {profile?.blue_card_active
+                  ? 'BLUE CARD ACTIV'
+                  : user
+                    ? 'PROFIL ÎN VERIFICARE'
+                    : 'MODEL DIGITAL — DATE DEMONSTRATIVE ABSENTE'}
               </div>
               <div className="text-[9px] sm:text-[10px] font-medium text-slate-200 truncate">
                 <span className="text-slate-400 font-light text-[8px] block">CALIFICĂRI:</span> {jobTitle}
@@ -136,12 +173,46 @@ export default function HeroSection() {
         <div className="space-y-1.5 pt-0.5">
           <p className="text-[8px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-center gap-1"><Users className="w-3 h-3" /> Recomandări de astăzi</p>
           <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none snap-x">
-            {RECOMMENDATIONS.map((rec) => (
-              <div key={rec.id} className="bg-slate-900/40 border border-slate-900/80 rounded-xl p-2 w-24 shrink-0 snap-start flex flex-col items-center gap-1">
-                <div className="w-5 h-5 bg-blue-600/10 border border-blue-500/20 rounded-full flex items-center justify-center text-[8px] font-bold text-blue-400">{rec.initial}</div>
-                <div className="min-w-0 w-full text-[9px]"><p className="font-medium text-slate-200 truncate">{rec.name}</p><p className="text-[8px] text-slate-500 truncate">{rec.role}</p></div>
-              </div>
-            ))}
+            {recommendations.length === 0 ? (
+              <p className="w-full py-2 text-center text-[9px] text-slate-500">
+                Se caută cele mai noi profile publice...
+              </p>
+            ) : recommendations.map((recommended) => {
+                const initials = recommended.full_name
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((part) => part.charAt(0))
+                  .join('')
+                  .toUpperCase();
+                const label = recommended.profession
+                  || (recommended.account_category === 'company' ? 'Firmă de construcții' : 'Membru comunitate');
+
+                return (
+                  <Link
+                    key={recommended.user_id}
+                    to={`/profil/${recommended.slug}?preview=1`}
+                    aria-label={`Vezi profilul lui ${recommended.full_name}`}
+                    className="w-24 shrink-0 snap-start rounded-xl border border-slate-900/80 bg-slate-900/40 p-2 text-center transition hover:-translate-y-0.5 hover:border-blue-500/30 hover:bg-slate-900/70"
+                  >
+                    {recommended.avatar_url ? (
+                      <img
+                        src={recommended.avatar_url}
+                        alt=""
+                        loading="lazy"
+                        className="mx-auto h-6 w-6 rounded-full border border-blue-500/30 object-cover"
+                      />
+                    ) : (
+                      <span className="mx-auto flex h-6 w-6 items-center justify-center rounded-full border border-blue-500/20 bg-blue-600/10 text-[8px] font-bold text-blue-400">
+                        {initials}
+                      </span>
+                    )}
+                    <span className="mt-1 block truncate text-[9px] font-medium text-slate-200">
+                      {recommended.full_name}
+                    </span>
+                    <span className="block truncate text-[8px] text-slate-500">{label}</span>
+                  </Link>
+                );
+              })}
           </div>
         </div>
 

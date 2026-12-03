@@ -1,6 +1,7 @@
 import { ArrowRight, Award, Mail, ShieldCheck, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BrandLogo from '@/components/layout/BrandLogo';
+import { useAuth } from '@/lib/use-auth';
 
 const sheenTexture = {
   backgroundImage:
@@ -8,6 +9,10 @@ const sheenTexture = {
 };
 
 export default function Footer() {
+  const { user, profile } = useAuth();
+  const isOwner =
+    Boolean(profile) &&
+    user?.email?.toLowerCase() === 'nordiskgrup@gmail.com';
   return (
     <footer className="bg-white">
       <div className="mx-auto max-w-6xl px-5 pb-8 pt-14 sm:px-8 sm:pb-10 sm:pt-24">
@@ -73,13 +78,15 @@ export default function Footer() {
               <Link to="/sitemap" className="font-medium text-slate-700 transition-colors hover:text-brand-700">
                 Sitemap
               </Link>
-              <Link
-                to="/admin-secret-dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-brand-700 hover:text-brand-700"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Admin
-              </Link>
+              {isOwner && (
+                <Link
+                  to="/admin-secret-dashboard"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-4 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-brand-700 hover:text-brand-700"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Admin
+                </Link>
+              )}
             </div>
 
            <p className="mt-4">© {new Date().getFullYear()} Blue Card<sup className="text-[10px] ml-0.5 align-super font-semibold text-gray-400">™</sup> — Toate drepturile rezervate.</p>

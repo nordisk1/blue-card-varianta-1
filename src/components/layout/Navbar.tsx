@@ -20,6 +20,7 @@ import {
   FileText,
   LayoutGrid,
   Search,
+  CircleHelp,
 } from 'lucide-react';
 import { useAuth } from '@/lib/use-auth';
 
@@ -110,6 +111,11 @@ export const navStructure: NavItem[] = [
         name: 'Feedul comunității',
         path: '/feed',
         icon: <MessageSquare className="w-4 h-4" />,
+      },
+      {
+        name: 'Întrebări și răspunsuri',
+        path: '/comunitate/intrebari',
+        icon: <CircleHelp className="w-4 h-4" />,
       },
     ],
   },
