@@ -160,6 +160,7 @@ export default function Navbar() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const navDropdownRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -169,7 +170,11 @@ export default function Navbar() {
         setIsDropdownOpen(false);
       }
 
-      if (navDropdownRef.current && !navDropdownRef.current.contains(target)) {
+      if (
+        navDropdownRef.current &&
+        !navDropdownRef.current.contains(target) &&
+        !mobileMenuRef.current?.contains(target)
+      ) {
         setOpenGroup(null);
       }
     };
@@ -378,7 +383,7 @@ export default function Navbar() {
 
       {/* MENIU MOBIL */}
       {isOpen && (
-        <div className="max-h-[85vh] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-4 shadow-xl xl:hidden">
+        <div ref={mobileMenuRef} className="max-h-[85vh] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-4 shadow-xl xl:hidden">
           <div className="mb-4 grid grid-cols-2 gap-2">
             <Link
               to="/membri"
