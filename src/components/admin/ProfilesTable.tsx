@@ -330,7 +330,7 @@ export default function ProfilesTable({ currentUserId }: { currentUserId?: strin
                           target="_blank"
                           rel="noopener noreferrer"
                           className="p-2 text-slate-400 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition-all"
-                          title="Vezi Profil Public"
+                          title="Vezi profilul și cardul de printat"
                         >
                           <ExternalLink className="w-4 h-4" />
                         </a>

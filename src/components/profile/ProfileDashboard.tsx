@@ -8,6 +8,7 @@ import ReputationCard from '@/components/profile/ReputationCard';
 import ReviewsSection from '@/components/reviews/ReviewsSection';
 import ProfileAvatar from '@/components/profile/ProfileAvatar';
 import AvatarUploadButton from '@/components/profile/AvatarUploadButton';
+import ProfileCardPanel from '@/components/blue-card/ProfileCardPanel';
 
 interface ProfileDashboardProps {
   profile: Profile;
@@ -177,6 +178,10 @@ export default function ProfileDashboard({ profile, onEditProfile }: ProfileDash
             Vreau cardul fizic
           </a>
         </section>
+      )}
+
+      {profile.blue_card_active && (
+        <ProfileCardPanel profile={profile} canPrint={false} />
       )}
 
       <PortfolioManager />

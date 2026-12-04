@@ -12,6 +12,7 @@ import ProfileInfoItem from '@/components/profile/ProfileInfoItem';
 import CompanyPresentation from '@/components/profile/CompanyPresentation';
 import ProfileAvatar from '@/components/profile/ProfileAvatar';
 import AvatarUploadButton from '@/components/profile/AvatarUploadButton';
+import ProfileCardPanel from '@/components/blue-card/ProfileCardPanel';
 import { COMPANY_TYPE_LABELS } from '@/types/profile';
 
 export default function PublicProfilePage({ slug }: { slug: string }) {
@@ -183,6 +184,9 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
 
   const isCompany = profile.account_category === 'company';
   const isOwner = !readOnlyPreview && user?.id === profile.user_id;
+  const isSuperAdmin =
+    !readOnlyPreview &&
+    user?.email?.toLowerCase() === 'nordiskgrup@gmail.com';
 
   const handleAvatarChange = (avatarUrl: string) => {
     setProfile((prev) => (prev ? { ...prev, avatar_url: avatarUrl } : prev));
@@ -309,6 +313,12 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
             accountCategory={profile.account_category}
             companyType={profile.company_type}
           />
+        )}
+
+        {profile.blue_card_active && (isOwner || isSuperAdmin) && (
+          <div className="mt-8">
+            <ProfileCardPanel profile={profile} canPrint={isSuperAdmin} />
+          </div>
         )}
 
         {/* Portfolio */}
