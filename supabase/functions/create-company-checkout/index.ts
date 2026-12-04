@@ -55,12 +55,17 @@ Deno.serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
-    const priceId = checkoutPlan === "unionist"
+    const configuredPriceId = checkoutPlan === "unionist"
       ? Deno.env.get("STRIPE_UNIONIST_PRICE_ID")
       : checkoutPlan === "company_marketplace" || checkoutPlan === "marketplace_access"
         ? Deno.env.get("STRIPE_COMPANY_MARKETPLACE_PRICE_ID")
-        : Deno.env.get("STRIPE_COMPANY_PRICE_ID");
-    if (!supabaseUrl || !serviceRoleKey || !stripeSecretKey || !priceId) {
+        : null;
+    if (
+      !supabaseUrl ||
+      !serviceRoleKey ||
+      !stripeSecretKey ||
+      (checkoutPlan !== "company" && !configuredPriceId)
+    ) {
       console.error("Company checkout configuration is incomplete.");
       return jsonResponse({ error: "Plata nu este configurată încă. Te rugăm să revii mai târziu." }, 503, allowedOrigin);
     }
@@ -129,21 +134,23 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Accesul de publicare în Marketplace este deja activ." }, 409, allowedOrigin);
     }
 
-    const priceResponse = await fetch(
-      `https://api.stripe.com/v1/prices/${encodeURIComponent(priceId)}`,
-      { headers: { Authorization: `Bearer ${stripeSecretKey}` } },
-    );
-    const price = await priceResponse.json();
-    if (
-      !priceResponse.ok ||
-      price.active !== true ||
-      price.currency !== "ron" ||
-      price.unit_amount !== (checkoutPlan === "company" ? 500 : checkoutPlan === "unionist" ? 15000 : 2000) ||
-      price.recurring?.interval !== "month" ||
-      price.recurring?.interval_count !== 1
-    ) {
-      console.error(`Configured ${checkoutPlan} Stripe Price has an invalid amount or billing interval.`);
-      return jsonResponse({ error: "Prețul abonamentului firmei este configurat incorect." }, 503, allowedOrigin);
+    if (checkoutPlan !== "company") {
+      const priceResponse = await fetch(
+        `https://api.stripe.com/v1/prices/${encodeURIComponent(configuredPriceId!)}`,
+        { headers: { Authorization: `Bearer ${stripeSecretKey}` } },
+      );
+      const price = await priceResponse.json();
+      if (
+        !priceResponse.ok ||
+        price.active !== true ||
+        price.currency !== "ron" ||
+        price.unit_amount !== (checkoutPlan === "unionist" ? 15000 : 2000) ||
+        price.recurring?.interval !== "month" ||
+        price.recurring?.interval_count !== 1
+      ) {
+        console.error(`Configured ${checkoutPlan} Stripe Price has an invalid amount or billing interval.`);
+        return jsonResponse({ error: "Prețul acestui abonament este configurat incorect." }, 503, allowedOrigin);
+      }
     }
 
     // Persist referral attribution (?ref=COD) before creating the Stripe session.
@@ -160,7 +167,6 @@ Deno.serve(async (req: Request) => {
 
     const form = new URLSearchParams({
       mode: "subscription",
-      "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       "client_reference_id": user.id,
       "customer_email": user.email ?? "",
@@ -171,6 +177,14 @@ Deno.serve(async (req: Request) => {
       "subscription_data[metadata][supabase_user_id]": user.id,
       "subscription_data[metadata][plan]": checkoutPlan,
     });
+    if (checkoutPlan === "company") {
+      form.set("line_items[0][price_data][currency]", "ron");
+      form.set("line_items[0][price_data][unit_amount]", "500");
+      form.set("line_items[0][price_data][recurring][interval]", "month");
+      form.set("line_items[0][price_data][product_data][name]", "Cont firmă Blue Card");
+    } else {
+      form.set("line_items[0][price]", configuredPriceId!);
+    }
 
     const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
       method: "POST",
