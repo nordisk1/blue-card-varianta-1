@@ -20,6 +20,8 @@ import { counties } from '@/data/counties';
 import type { AccountCategory, CompanyType } from '@/types/profile';
 import FormError from '@/components/admin/FormError';
 import CompanyDetailsFields from '@/components/profile/CompanyDetailsFields';
+import ProfileVisibilityNotice from '@/components/profile/ProfileVisibilityNotice';
+import PrivacyAgreement, { PRIVACY_POLICY_VERSION } from '@/components/legal/PrivacyAgreement';
 import { parseServices, validateCompanyDetails, type CompanyDetailsValues } from '@/components/profile/company-details';
 
 type Mode = 'signin' | 'signup' | 'reset';
@@ -90,6 +92,8 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
   });
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
+  const [promotionAccepted, setPromotionAccepted] = useState(false);
 
   // Personal / Company Profile details
   const [fullName, setFullName] = useState('');
@@ -138,6 +142,9 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
   };
 
   const validateSignUp = (): string | null => {
+    if (!privacyAcknowledged || !promotionAccepted) {
+      return 'Confirmă informarea privind datele și promovarea profilului.';
+    }
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return 'Introdu o adresă de email validă.';
     }
@@ -215,7 +222,11 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/cont`,
-        data: profilePayload,
+        data: {
+          ...profilePayload,
+          privacy_policy_version: PRIVACY_POLICY_VERSION,
+          profile_promotion_version: PRIVACY_POLICY_VERSION,
+        },
       },
     });
 
@@ -749,8 +760,8 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
           </div>
 
           <form onSubmit={handleSignUp} noValidate className="mt-8 space-y-8">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 sm:p-6 mb-8">
-              <h2 className="text-sm font-bold text-slate-900 mb-4">Creează cont rapid cu:</h2>
+            <div hidden className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 sm:p-6 mb-8">
+              <h2 className="text-sm font-bold text-slate-900 mb-4">Autentificare pentru conturi sociale existente:</h2>
               <div className="grid grid-cols-3 gap-3">
                 <button
                   type="button"
@@ -793,7 +804,7 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
                 <div className="w-full border-t border-slate-200"></div>
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-4 text-slate-500 font-bold tracking-wider">Sau creează profil manual</span>
+                <span className="bg-white px-4 text-slate-500 font-bold tracking-wider">Creează cont nou cu email</span>
               </div>
             </div>
 
@@ -1131,6 +1142,9 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
               </label>
             </div>
 
+            <ProfileVisibilityNotice />
+            <PrivacyAgreement acknowledged={privacyAcknowledged} promotionAccepted={promotionAccepted}
+              onAcknowledgedChange={setPrivacyAcknowledged} onPromotionChange={setPromotionAccepted} disabled={submitting} />
             {status === 'error' && <FormError message={message} />}
 
             {/* Submit button */}

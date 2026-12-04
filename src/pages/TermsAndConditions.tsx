@@ -30,6 +30,7 @@ const sections = [
     summary: 'Utilizatorul răspunde pentru datele și materialele sale.',
     paragraphs: [
       'Completează numai date reale și actuale. Profilul public poate conține nume, fotografie, meserie, județ, telefon, descriere, servicii și portofoliu.',
+      'Profilul completat poate funcționa ca o carte de vizită publică pentru prezentarea serviciilor tale pe Blue Card și poate fi indexat de motoarele de căutare, în funcție de starea contului.',
       'Nu publica informații ale altor persoane fără drept, documente confidențiale, conținut ofensator, fotografii fără acordurile necesare ori materiale care încalcă legea.',
       'Operatorul poate cere clarificări, limita vizibilitatea sau suspenda contul și conținutul care nu respectă regulile. Ștergerea definitivă a contului elimină datele asociate conform funcționalităților și obligațiilor tehnice aplicabile.',
     ],
@@ -51,7 +52,8 @@ const sections = [
     title: '5. Abonamente, Marketplace și plăți',
     summary: 'Plățile sunt procesate prin Stripe; accesul depinde de plan.',
     paragraphs: [
-      'Funcțiile, prețurile și limitele sunt cele afișate în momentul comenzii. Abonamentele recurente continuă până la anulare. Activarea depinde de confirmarea plății de către Stripe, nu doar de revenirea în pagină.',
+      'Funcțiile, prețurile și limitele sunt cele afișate în momentul comenzii. Abonamentele se reînnoiesc automat lunar; fiecare reînnoire reprezintă prelungirea raportului contractual pentru încă o lună. Titularul poate solicita oprirea reînnoirii contactând firma. Activarea depinde de confirmarea plății de către Stripe, nu doar de revenirea în pagină.',
+      'Ștergerea automată a contului este prevăzută după oprirea reînnoirii și expirarea perioadei plătite; această funcție nu este încă disponibilă. Solicitările privind datele personale pot fi trimise oricând firmei și vor fi analizate separat.',
       'Marketplace-ul facilitează afișarea de anunțuri și informații. Platforma nu este în mod obligatoriu vânzător, angajator, contractor, intermediar juridic sau parte în contractul dintre utilizatori.',
       'Când este aplicabil, dreptul la retragere și rambursare este analizat conform legii, naturii serviciului digital și confirmării deja furnizate în interfața de plată. Pentru solicitări folosește datele de contact afișate.',
     ],

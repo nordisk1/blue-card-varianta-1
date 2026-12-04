@@ -26,6 +26,17 @@ supabase functions deploy
 
 Secretele Stripe, Supabase service-role și Resend trebuie să rămână exclusiv în Supabase.
 
+### Informare date personale și ștergere cont
+
+Înainte de publicarea modificărilor de consimțământ:
+
+1. Verifică migrarea `20261204001300_add_privacy_acknowledgements.sql` și aplic-o prin fluxul normal de deploy DB.
+2. Deployează `delete-own-account` separat: `supabase functions deploy delete-own-account`.
+3. Confirmă că `SITE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` și `STRIPE_SECRET_KEY` sunt setate în Edge Functions.
+4. Testează cu un cont și abonamente Stripe de test: refuzul ștergerii cât timp abonamentul sau Checkout sunt active, ștergerea după expirare, eliminarea fișierelor și propagarea erorilor.
+
+Nu promova ștergerea automată în producție până când aceste verificări nu au fost făcute. Migrarea blochează conturile noi fără confirmarea informării și a mandatului profilului public; utilizatorii existenți vor confirma la următoarea autentificare.
+
 ## Variabile Vercel Production
 
 Obligatorii în frontend:

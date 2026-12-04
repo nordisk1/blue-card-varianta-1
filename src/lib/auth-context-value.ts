@@ -9,7 +9,7 @@ export interface AuthContextValue {
   loading: boolean;
   isPasswordRecovery: boolean;
   setIsPasswordRecovery: (val: boolean) => void;
-  signOut: () => Promise<void>;
+  signOut: (scope?: 'global' | 'local' | 'others') => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
 

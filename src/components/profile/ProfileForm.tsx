@@ -11,6 +11,7 @@ import {
 } from '@/types/profile';
 import FormError from '@/components/admin/FormError';
 import CompanyDetailsFields from '@/components/profile/CompanyDetailsFields';
+import ProfileVisibilityNotice from '@/components/profile/ProfileVisibilityNotice';
 import { parseServices, validateCompanyDetails, type CompanyDetailsValues } from '@/components/profile/company-details';
 
 interface ProfileFormProps {
@@ -346,6 +347,7 @@ export default function ProfileForm({ existing, onDone }: ProfileFormProps) {
           />
         </label>
 
+        <ProfileVisibilityNotice />
         {error && <FormError message={error} />}
 
         <button

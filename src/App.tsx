@@ -17,6 +17,7 @@ const About = lazy(() => import('@/pages/About'));
 const AffiliatePage = lazy(() => import('@/components/affiliate/AffiliatePage'));
 const CreateProfile = lazy(() => import('@/pages/CreateProfile'));
 const TermsAndConditions = lazy(() => import('@/pages/TermsAndConditions'));
+const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'));
 const PublicProfile = lazy(() => import('@/pages/PublicProfile'));
 const AdminPage = lazy(() => import('@/components/admin/AdminPage'));
 const MarketplacePage = lazy(() => import('@/components/marketplace/MarketplacePage'));
@@ -92,6 +93,7 @@ function App() {
                 <Route path="/nordisk" element={<Nordisk />} />
                 <Route path="/sindicat" element={<Sindicat />} />
                 <Route path="/termeni-si-conditii" element={<TermsAndConditions />} />
+                <Route path="/confidentialitate" element={<PrivacyPolicy />} />
                 <Route path="/comanda-card" element={<OrderPhysicalCardPage />} />
                 
                 {/* 3. Account & Profiles */}

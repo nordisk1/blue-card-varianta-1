@@ -69,6 +69,9 @@ export default function Footer() {
               <Link to="/termeni-si-conditii" className="font-medium text-slate-700 transition-colors hover:text-brand-700">
                 Termeni și condiții
               </Link>
+              <Link to="/confidentialitate" className="font-medium text-slate-700 transition-colors hover:text-brand-700">
+                Informare date personale
+              </Link>
               <Link to="/marketplace" className="font-medium text-slate-700 transition-colors hover:text-brand-700">
                 Marketplace
               </Link>

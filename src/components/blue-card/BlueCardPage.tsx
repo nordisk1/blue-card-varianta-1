@@ -9,6 +9,8 @@ import { supabase } from '@/lib/supabase';
 import { withReferralCode } from '@/lib/referral';
 import BlueCardVerificationForm from '@/components/blue-card/BlueCardVerificationForm';
 import PhysicalBlueCardOrder from '@/components/blue-card/PhysicalBlueCardOrder';
+import ProfileVisibilityNotice from '@/components/profile/ProfileVisibilityNotice';
+import PrivacyAgreement, { PRIVACY_POLICY_VERSION } from '@/components/legal/PrivacyAgreement';
 
 const inputClass =
   'mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-700/15';
@@ -26,6 +28,8 @@ export default function BlueCardPage() {
   const [profession, setProfession] = useState('');
   const [bio, setBio] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
+  const [promotionAccepted, setPromotionAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [startingCheckout, setStartingCheckout] = useState(false);
   const [error, setError] = useState('');
@@ -71,6 +75,10 @@ export default function BlueCardPage() {
 
     if (!acceptedTerms) {
       setError('Confirmă că ai citit și accepți termenii și condițiile.');
+      return;
+    }
+    if (!user && (!privacyAcknowledged || !promotionAccepted)) {
+      setError('Confirmă informarea privind datele și promovarea profilului.');
       return;
     }
     if (fullName.trim().length < 2) {
@@ -167,7 +175,11 @@ export default function BlueCardPage() {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/cont?redirect=${encodeURIComponent('/blue-card')}`,
-        data: profilePayload,
+        data: {
+          ...profilePayload,
+          privacy_policy_version: PRIVACY_POLICY_VERSION,
+          profile_promotion_version: PRIVACY_POLICY_VERSION,
+        },
       },
     });
 
@@ -413,6 +425,11 @@ export default function BlueCardPage() {
                 </div>
               )}
 
+              <ProfileVisibilityNotice />
+              {!user && (
+                <PrivacyAgreement acknowledged={privacyAcknowledged} promotionAccepted={promotionAccepted}
+                  onAcknowledgedChange={setPrivacyAcknowledged} onPromotionChange={setPromotionAccepted} disabled={submitting} />
+              )}
               <label className="flex items-start gap-3 text-sm leading-relaxed text-slate-600">
                 <input type="checkbox" checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-700/20" />
                 <span>Accept <a href="/termeni-si-conditii" className="font-semibold text-brand-700 underline">termenii și condițiile</a> și abonamentul recurent de 100 lei/lună.</span>

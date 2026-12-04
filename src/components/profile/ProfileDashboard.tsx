@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Edit3, MapPin, Phone, Calendar, Wrench, Building2, FileText, ShoppingBag, CreditCard } from 'lucide-react';
+import { Edit3, MapPin, Phone, Calendar, Wrench, Building2, FileText, ShoppingBag, CreditCard, Trash2 } from 'lucide-react';
 import type { Profile } from '@/types/profile';
 import { COMPANY_TYPE_LABELS } from '@/types/profile';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/lib/use-auth';
 import { useMarketplaceAccess } from '@/lib/use-marketplace-access';
 import PortfolioManager from '@/components/profile/PortfolioManager';
 import ReputationCard from '@/components/profile/ReputationCard';
@@ -18,7 +20,43 @@ interface ProfileDashboardProps {
 export default function ProfileDashboard({ profile, onEditProfile }: ProfileDashboardProps) {
   const isCompany = profile.account_category === 'company';
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deletionError, setDeletionError] = useState('');
   const marketplace = useMarketplaceAccess();
+  const { signOut } = useAuth();
+
+  const deleteAccount = async () => {
+    if (!window.confirm(
+      'Ștergi definitiv contul și profilul? Abonamentele active trebuie oprite contactând firma, iar ștergerea este disponibilă după expirarea perioadei plătite. Facturile se păstrează 5 ani.',
+    )) return;
+    setDeletingAccount(true);
+    setDeletionError('');
+    const { data, error } = await supabase.functions.invoke('delete-own-account', { body: {} });
+    setDeletingAccount(false);
+    if (error) {
+      console.error('Solicitarea de ștergere a contului a eșuat:', error.message);
+      setDeletionError('Nu am putut verifica sau șterge contul. Încearcă din nou ori contactează nordiskgrup@gmail.com.');
+      return;
+    }
+    if (!data?.deleted) {
+      setDeletionError(typeof data?.message === 'string' ? data.message : 'Contul nu a fost șters.');
+      return;
+    }
+    if (data.cleanupWarning) window.alert(data.cleanupWarning);
+    try {
+      localStorage.removeItem('blue_card_pending_profile');
+      localStorage.removeItem('blue_card_remember_email');
+      localStorage.removeItem('blue_card_remember_me');
+    } catch (storageError) {
+      console.warn('Datele locale ale contului nu au putut fi eliminate complet.', storageError);
+    }
+    try {
+      await signOut('local');
+    } catch (signOutError) {
+      console.error('Sesiunea locală nu a putut fi închisă după ștergerea contului.', signOutError);
+    }
+    window.location.assign('/');
+  };
 
   const nextMembershipStep = !marketplace.marketplaceAccess
     ? {
@@ -196,6 +234,21 @@ export default function ProfileDashboard({ profile, onEditProfile }: ProfileDash
         accountCategory={profile.account_category}
         companyType={profile.company_type}
       />
+
+      <section className="rounded-2xl border border-red-200 bg-red-50 p-6">
+        <h2 className="font-bold text-red-900">Ștergerea contului</h2>
+        <p className="mt-2 text-sm leading-relaxed text-red-800">
+          Ștergerea este disponibilă după oprirea reînnoirii și expirarea perioadei plătite. Pentru a opri
+          reînnoirea, contactează <a className="font-semibold underline" href="mailto:nordiskgrup@gmail.com">firma</a>.
+          Facturile se păstrează 5 ani; copiile de siguranță pot necesita până la 30 de zile pentru eliminare.
+        </p>
+        {deletionError && <p role="alert" className="mt-3 text-sm font-medium text-red-900">{deletionError}</p>}
+        <button type="button" onClick={() => void deleteAccount()} disabled={deletingAccount}
+          className="mt-4 inline-flex items-center gap-2 rounded-full border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60">
+          <Trash2 className="h-4 w-4" />
+          {deletingAccount ? 'Se verifică abonamentele...' : 'Șterge contul'}
+        </button>
+      </section>
     </div>
   );
 }

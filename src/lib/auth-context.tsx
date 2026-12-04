@@ -114,7 +114,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         if (!pendingPayload && session.user.user_metadata?.full_name) {
-          pendingPayload = session.user.user_metadata;
+          pendingPayload = Object.fromEntries(
+            Object.entries(session.user.user_metadata).filter(
+              ([key]) => key !== 'privacy_policy_version' && key !== 'profile_promotion_version',
+            ),
+          );
         }
 
         if (pendingPayload) {
@@ -158,8 +162,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [session?.user]);
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
+  const signOut = async (scope: 'global' | 'local' | 'others' = 'global') => {
+    await supabase.auth.signOut({ scope });
     setSession(null);
     setProfile(null);
   };
