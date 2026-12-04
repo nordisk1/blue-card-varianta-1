@@ -5,6 +5,7 @@ import BrandLogo from '@/components/layout/BrandLogo';
 import { useAuth } from '@/lib/use-auth';
 import { supabase } from '@/lib/supabase';
 import { withReferralCode } from '@/lib/referral';
+import { edgeFunctionErrorMessage } from '@/lib/edge-errors';
 
 type ProfileStatus =
   | 'checking'
@@ -122,7 +123,10 @@ export default function MembershipPage() {
     if (planId === 'member') {
       const { data, error } = await supabase.functions.invoke('create-blue-card-checkout', { body: withReferralCode({}) });
       if (error) {
-        setCheckoutError(error.message || 'Plata nu a putut fi inițiată. Verifică dacă cererea ta a fost aprobată de administrator.');
+        setCheckoutError(await edgeFunctionErrorMessage(
+          error,
+          'Plata nu a putut fi inițiată. Verifică dacă cererea ta a fost aprobată de administrator.',
+        ));
         setStartingCheckout(false);
         return;
       }
@@ -141,7 +145,10 @@ export default function MembershipPage() {
       body: withReferralCode({ plan: checkoutPlan }),
     });
     if (error) {
-      setCheckoutError(error.message || 'Nu am putut iniția plata. Încearcă din nou.');
+      setCheckoutError(await edgeFunctionErrorMessage(
+        error,
+        'Nu am putut iniția plata. Încearcă din nou.',
+      ));
       setStartingCheckout(false);
       return;
     }
