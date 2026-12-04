@@ -362,7 +362,7 @@ export default function Navbar() {
               aria-label={isOpen ? 'Închide meniul' : 'Deschide meniul'}
               aria-expanded={isOpen}
               onClick={() => setIsOpen((value) => !value)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 xl:hidden"
+              className="inline-flex h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 xl:hidden"
             >
               {isOpen ? (
                 <X className="h-5 w-5" />

@@ -158,7 +158,7 @@ export default function TermsAndConditions() {
                     <p className="mt-1 text-sm font-semibold text-brand-700">{summary}</p>
                   </div>
                 </div>
-                <div className="mt-5 space-y-4 text-sm leading-7 text-slate-600 sm:text-base">
+                <div className="mt-5 space-y-4 text-[15px] leading-7 text-slate-600 sm:text-base">
                   {paragraphs.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}

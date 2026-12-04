@@ -61,26 +61,26 @@ export default function HeroSection() {
   }, [user?.id]);
 
   return (
-    <section className="relative min-h-screen bg-[#060b13] text-white flex flex-col justify-center px-4 py-8 overflow-hidden font-sans select-none">
+    <section className="relative min-h-screen bg-[#060b13] text-white flex flex-col justify-center px-4 py-6 sm:py-8 overflow-hidden font-sans select-none">
       {/* Background ambiental discret */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.04),transparent_75%)] pointer-events-none" />
       
       <div className="max-w-md mx-auto w-full space-y-6 relative z-10 text-center">
         
         {/* Titlu și Insignă v4.1 */}
-        <div className="space-y-2">
+        <div className="space-y-2 pt-4 sm:pt-0">
           <div className="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/20 px-3 py-1 rounded-full text-[10px] uppercase font-mono tracking-wider text-blue-400">
             <ShieldCheck className="w-3.5 h-3.5" /> <span>Sistem Verificare v4.1</span>
           </div>
-          <h1 style={times} className="text-3xl font-normal tracking-tight text-slate-100 leading-tight">
+          <h1 style={times} className="text-[28px] sm:text-3xl font-normal tracking-tight text-slate-100 leading-tight">
             Registrul Profesioniștilor Verificați
           </h1>
-          <p className="text-[10px] text-slate-500 max-w-xs mx-auto leading-tight">
+          <p className="max-w-xs text-[11px] leading-relaxed text-slate-300 mx-auto">
             Platforma se află în faza de testare și este supusă modificărilor ulterioare.
           </p>
         </div>
         {/* Card stilizat fără date fictive rasterizate */}
-        <div className="relative aspect-[1.91/1] w-full rounded-2xl border border-blue-900/40 bg-[#091524] text-left shadow-2xl overflow-hidden group">
+        <div className="relative aspect-[1.35/1] sm:aspect-[1.91/1] w-full rounded-2xl border border-blue-900/40 bg-[#091524] text-left shadow-2xl overflow-hidden group">
           <div className="absolute inset-0 bg-gradient-to-br from-[#12385c] via-[#071727] to-[#020b15]" />
           <div
             className="pointer-events-none absolute inset-0 opacity-25"
@@ -98,15 +98,15 @@ export default function HeroSection() {
           <div className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-1000 group-hover:translate-x-[300%]" />
 
           {/* Conținutul Cardului (Datele Dinamice Suprapuse) */}
-          <div className="absolute inset-0 flex flex-col justify-between p-5 font-sans tracking-wide text-white">
+          <div className="absolute inset-0 flex flex-col justify-between p-5 font-sans tracking-wide text-white sm:p-5">
             
             {/* Header: Logo & Branding text */}
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-2">
                 <div className="text-amber-400 font-black tracking-tighter text-lg font-mono">BC</div>
                 <div>
-                  <h2 className="text-sm font-black tracking-wider text-slate-100 uppercase leading-none">BLUE CARD</h2>
-                  <p className="text-[7px] text-slate-400 font-light mt-0.5">Profesionist Verificat în Construcții</p>
+                  <h2 className="text-base font-black tracking-wider text-slate-100 uppercase leading-none sm:text-sm">BLUE CARD</h2>
+                  <p className="mt-0.5 text-[9px] text-slate-300 font-light sm:text-[7px]">Profesionist Verificat în Construcții</p>
                 </div>
               </div>
               {isAdmin && <span className="bg-red-500/20 text-red-400 text-[7px] font-mono px-1.5 py-0.5 rounded border border-red-500/30">ADMIN</span>}
@@ -114,27 +114,27 @@ export default function HeroSection() {
 
             {/* Secțiunea Centrală: Datele de Identificare */}
             <div className="space-y-1 my-auto">
-              <div className="text-[10px] font-medium uppercase text-slate-100 sm:text-xs">
-                <span className="text-slate-400 font-light text-[9px] block">NUME:</span> {displayName}
+              <div className="text-xs font-medium uppercase text-slate-100 sm:text-xs">
+                <span className="block text-[10px] font-light text-slate-300 sm:text-[9px]">NUME:</span> {displayName}
               </div>
-              <div className="text-[9px] font-medium text-slate-200 sm:text-[10px]">
-                <span className="text-slate-400 font-light text-[8px] block">STATUT:</span>{' '}
+              <div className="text-[10px] font-medium text-slate-200 sm:text-[10px]">
+                <span className="block text-[9px] font-light text-slate-300 sm:text-[8px]">STATUT:</span>{' '}
                 {profile?.blue_card_active
                   ? 'BLUE CARD ACTIV'
                   : user
                     ? 'PROFIL ÎN VERIFICARE'
                     : 'MODEL DIGITAL — DATE DEMONSTRATIVE ABSENTE'}
               </div>
-              <div className="text-[9px] sm:text-[10px] font-medium text-slate-200 truncate">
-                <span className="text-slate-400 font-light text-[8px] block">CALIFICĂRI:</span> {jobTitle}
+              <div className="truncate text-[10px] font-medium text-slate-200 sm:text-[10px]">
+                <span className="block text-[9px] font-light text-slate-300 sm:text-[8px]">CALIFICĂRI:</span> {jobTitle}
               </div>
             </div>
 
             {/* Footer Card: ID, Valabilitate și QR Code în dreapta jos */}
             <div className="flex justify-between items-end pt-1 border-t border-white/5">
               <div className="space-y-0.5">
-                <p className="text-[8px] text-slate-400 font-light">ID PROFIL / VALABILITATE</p>
-                <p className="font-mono text-[10px] text-blue-400 font-bold">{subCode} <span className="text-slate-300 font-sans ml-2">VALABILITATE CONFORM CONTULUI</span></p>
+                <p className="text-[9px] font-light text-slate-300 sm:text-[8px]">ID PROFIL / VALABILITATE</p>
+                <p className="font-mono text-[10px] font-bold text-blue-300">{subCode} <span className="ml-2 font-sans text-slate-200">VALABILITATE CONFORM CONTULUI</span></p>
               </div>
               <div className="bg-white/90 p-1 rounded-md shadow-inner border border-white/20 transition-colors group-hover:bg-white">
                 <QrCode className="w-7 h-7 text-slate-900" />
@@ -148,8 +148,8 @@ export default function HeroSection() {
           <div className="absolute top-0 right-0 bg-blue-600 text-[8px] uppercase font-black tracking-wider px-2.5 py-0.5 rounded-bl-md text-white">Verificat</div>
           <div className="flex justify-between items-center">
             <div>
-              <span className="text-[8px] uppercase font-bold text-blue-400 font-mono tracking-wider">Partener Recomandat</span>
-              <h3 className="text-xs font-black text-white" style={times}>Bluecard / Nordisk</h3>
+              <span className="text-[8px] uppercase font-bold text-blue-400 font-mono tracking-wider">Acces rapid</span>
+              <h3 className="text-xs font-black text-white" style={times}>Blue Card</h3>
             </div>
             <motion.div animate={{ rotate: expanded ? 180 : 0 }} className="text-slate-400 bg-slate-900/80 p-0.5 rounded border border-slate-800"><ChevronDown className="w-3.5 h-3.5" /></motion.div>
           </div>
@@ -171,7 +171,7 @@ export default function HeroSection() {
 
         {/* Recomandări Orizontale */}
         <div className="space-y-1.5 pt-0.5">
-          <p className="text-[8px] font-bold text-slate-500 uppercase tracking-wider flex items-center justify-center gap-1"><Users className="w-3 h-3" /> Recomandări de astăzi</p>
+          <p className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-300"><Users className="w-3.5 h-3.5" /> Recomandări de astăzi</p>
           <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none snap-x">
             {recommendations.length === 0 ? (
               <p className="w-full py-2 text-center text-[9px] text-slate-500">
@@ -206,10 +206,10 @@ export default function HeroSection() {
                         {initials}
                       </span>
                     )}
-                    <span className="mt-1 block truncate text-[9px] font-medium text-slate-200">
+                    <span className="mt-1 block truncate text-[10px] font-medium text-slate-100">
                       {recommended.full_name}
                     </span>
-                    <span className="block truncate text-[8px] text-slate-500">{label}</span>
+                    <span className="block truncate text-[9px] text-slate-300">{label}</span>
                   </Link>
                 );
               })}
@@ -217,7 +217,7 @@ export default function HeroSection() {
         </div>
 
         {/* Footer */}
-        <div className="text-center pt-1 text-[9px] text-slate-600 font-light flex justify-center gap-3">
+        <div className="flex justify-center gap-3 pt-1 text-center text-[10px] font-light text-slate-400">
           <span>Confidențialitate</span><span>·</span><span>Termeni</span><span>·</span><span>Blue Card © 2026</span>
         </div>
       </div>
