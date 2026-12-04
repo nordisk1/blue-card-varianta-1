@@ -1,6 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { Download, Settings2, X } from 'lucide-react';
+import {
+  ACTIVITY_LAST_SEEN_KEY,
+  ACTIVITY_NOTIFICATIONS_KEY,
+  notifyActivityPreferenceChanged,
+} from '@/lib/activity-notifications';
 
 const COOKIE_CONSENT_KEY = 'bluecard.cookie-consent.v1';
 const SHORTCUT_PREFERENCE_KEY = 'bluecard.shortcut-preference.v1';
@@ -25,6 +30,7 @@ export default function SitePreferences() {
   const [showPreferences, setShowPreferences] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState(false);
   const [shortcutEnabled, setShortcutEnabled] = useState(false);
+  const [activityNotifications, setActivityNotifications] = useState(false);
   const [installHelp, setInstallHelp] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [storageError, setStorageError] = useState('');
@@ -33,8 +39,10 @@ export default function SitePreferences() {
     try {
       const cookieConsent = localStorage.getItem(COOKIE_CONSENT_KEY);
       const shortcutPreference = localStorage.getItem(SHORTCUT_PREFERENCE_KEY);
+      const activityPreference = localStorage.getItem(ACTIVITY_NOTIFICATIONS_KEY);
       setAnalyticsConsent(cookieConsent === 'accepted');
       setShortcutEnabled(shortcutPreference === 'enabled');
+      setActivityNotifications(activityPreference === 'enabled');
       setShowPreferences(cookieConsent === null || shortcutPreference === null);
       setReady(true);
     } catch (error) {
@@ -68,11 +76,15 @@ export default function SitePreferences() {
     if (choice.outcome === 'accepted') setInstallHelp(false);
   };
 
-  const savePreferences = (event: FormEvent<HTMLFormElement>) => {
+  const savePreferences = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
       localStorage.setItem(COOKIE_CONSENT_KEY, analyticsConsent ? 'accepted' : 'rejected');
       localStorage.setItem(SHORTCUT_PREFERENCE_KEY, shortcutEnabled ? 'enabled' : 'disabled');
+      localStorage.setItem(ACTIVITY_NOTIFICATIONS_KEY, activityNotifications ? 'enabled' : 'disabled');
+      if (activityNotifications && !localStorage.getItem(ACTIVITY_LAST_SEEN_KEY)) {
+        localStorage.setItem(ACTIVITY_LAST_SEEN_KEY, new Date().toISOString());
+      }
     } catch (error) {
       console.error('Nu s-au putut salva preferințele site-ului.', error);
       setStorageError('Preferințele nu au putut fi salvate. Verifică setările de stocare ale browserului și încearcă din nou.');
@@ -80,6 +92,18 @@ export default function SitePreferences() {
     }
 
     setStorageError('');
+    if (
+      activityNotifications &&
+      'Notification' in window &&
+      Notification.permission === 'default'
+    ) {
+      try {
+        await Notification.requestPermission();
+      } catch {
+        // In-app notifications remain active if browser permission fails.
+      }
+    }
+    notifyActivityPreferenceChanged();
     setShowPreferences(false);
     if (shortcutEnabled && !isInstalled()) {
       setInstallHelp(true);
@@ -149,6 +173,25 @@ export default function SitePreferences() {
                   <span className="block font-semibold text-slate-900">Doresc un shortcut Blue Card pe telefon</span>
                   <span className="mt-1 block text-sm leading-5 text-slate-600">
                     Adaugă o pictogramă pe ecranul principal, care deschide direct site-ul.
+                  </span>
+                </span>
+              </label>
+
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-4">
+                <input
+                  type="checkbox"
+                  checked={activityNotifications}
+                  onChange={(event) => setActivityNotifications(event.target.checked)}
+                  className="mt-1 h-4 w-4 accent-blue-800"
+                />
+                <span>
+                  <span className="block font-semibold text-slate-900">Activează clopoțelul de activitate</span>
+                  <span className="mt-1 block text-sm leading-5 text-slate-600">
+                    Vei vedea membri Blue Card noi, întrebări, postări, anunțuri și articole. Pentru notificări de
+                    sistem, browserul îți va cere acordul la salvare.
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500">
+                    Funcționează cât aplicația este deschisă. Badge-ul numeric apare numai în browserele compatibile.
                   </span>
                 </span>
               </label>

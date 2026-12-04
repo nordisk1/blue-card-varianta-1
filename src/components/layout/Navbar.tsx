@@ -23,6 +23,7 @@ import {
   CircleHelp,
 } from 'lucide-react';
 import { useAuth } from '@/lib/use-auth';
+import ActivityBell from '@/components/common/ActivityBell';
 
 type SingleNavItem = {
   type: 'single';
@@ -345,6 +346,7 @@ export default function Navbar() {
 
           {/* CONT + MENIU MOBIL */}
           <div className="flex shrink-0 items-center gap-2">
+            <ActivityBell />
             <Link
               to={authTarget}
               className="hidden items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[10px] font-black uppercase tracking-wider text-white shadow-md transition hover:bg-blue-700 lg:inline-flex"

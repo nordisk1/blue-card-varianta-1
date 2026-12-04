@@ -1,4 +1,4 @@
-const CACHE_NAME = 'blue-card-shell-v1';
+const CACHE_NAME = 'blue-card-shell-v2';
 const APP_SHELL = '/';
 
 self.addEventListener('install', (event) => {
@@ -50,6 +50,21 @@ self.addEventListener('fetch', (event) => {
           void caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
         return response;
+      });
+
+      self.addEventListener('notificationclick', (event) => {
+        event.notification.close();
+        const target = event.notification.data?.url || '/';
+        event.waitUntil(
+          self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+            const existing = clients.find((client) => 'focus' in client && client.url.includes(self.location.origin));
+            if (existing) {
+              existing.navigate(target);
+              return existing.focus();
+            }
+            return self.clients.openWindow(target);
+          }),
+        );
       });
     }),
   );

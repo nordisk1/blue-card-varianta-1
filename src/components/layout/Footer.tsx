@@ -59,7 +59,7 @@ export default function Footer() {
               <Link to="/despre-noi" className="font-medium text-slate-700 transition-colors hover:text-brand-700">
                 Despre noi
               </Link>
-              <Link to="/afiliere" className="font-medium text-blue-600 transition-colors hover:text-blue-800 flex items-center gap-1">
+              <Link to="/afiliere" className="flex items-center gap-1 font-medium text-slate-700 transition-colors hover:text-brand-700">
                 <Users className="h-4 w-4" />
                 Program Afiliere
               </Link>
