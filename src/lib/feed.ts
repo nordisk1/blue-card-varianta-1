@@ -182,6 +182,7 @@ export interface NewFeedPost {
   title: string;
   body: string;
   photos: string[];
+  privacyPublicationAcknowledgedAt?: string;
 }
 
 export async function createFeedPost(post: NewFeedPost): Promise<void> {
@@ -191,6 +192,8 @@ export async function createFeedPost(post: NewFeedPost): Promise<void> {
     title: post.title,
     body: post.body,
     photos: post.photos,
+    privacy_publication_acknowledged_at:
+      post.privacyPublicationAcknowledgedAt ?? null,
   });
   if (error) throw error;
 }

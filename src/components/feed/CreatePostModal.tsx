@@ -43,6 +43,7 @@ export default function CreatePostModal({ initialCategory = null, onClose, onCre
   const [previews, setPreviews] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [publicationAcknowledged, setPublicationAcknowledged] = useState(false);
 
   useEffect(() => {
     const urls = files.map((file) => URL.createObjectURL(file));
@@ -122,6 +123,10 @@ export default function CreatePostModal({ initialCategory = null, onClose, onCre
     event.preventDefault();
     if (!user) {
       setError('Trebuie să fii conectat pentru a publica.');
+      return;
+    }
+    if (!publicationAcknowledged) {
+      setError('Confirmă că ai dreptul să publici textul, imaginile și datele persoanelor care apar.');
       return;
     }
     if (title.trim().length < 3 && category !== 'community') {
@@ -214,6 +219,7 @@ export default function CreatePostModal({ initialCategory = null, onClose, onCre
             work_type: workType,
             address: location.trim() || null,
             description: body.trim(),
+            privacy_publication_acknowledged_at: new Date().toISOString(),
           })
           .select('id')
           .single();
@@ -248,6 +254,7 @@ export default function CreatePostModal({ initialCategory = null, onClose, onCre
             : title.trim(),
           body: postBody,
           photos: uploaded,
+          privacyPublicationAcknowledgedAt: new Date().toISOString(),
         });
       }
     } catch (submissionError) {
@@ -521,11 +528,47 @@ export default function CreatePostModal({ initialCategory = null, onClose, onCre
 
           {error && <FormError message={error} />}
 
+          <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <p className="text-sm font-semibold text-amber-950">
+              Publicare publică și protecția datelor
+            </p>
+            <p className="text-xs leading-relaxed text-amber-900">
+              Postarea, localitatea și fișierele media pot fi vizibile tuturor și pot
+              apărea în motoarele de căutare. Nu publica adrese exacte, date de
+              contact, documente, numere de telefon, fețe, plăcuțe sau informații
+              despre alte persoane fără drept și, unde este necesar, acord.
+            </p>
+            <label className="flex items-start gap-3 text-sm leading-relaxed text-amber-950">
+              <input
+                type="checkbox"
+                required
+                checked={publicationAcknowledged}
+                onChange={(event) => setPublicationAcknowledged(event.target.checked)}
+                disabled={submitting}
+                className="mt-1 h-4 w-4 rounded accent-brand-700"
+              />
+              <span>
+                Confirm că am dreptul să public acest text și aceste fișiere, că nu
+                includ date personale inutile sau aparținând altor persoane fără
+                temei, și înțeleg că postarea va fi publică. Am citit{' '}
+                <a
+                  href="/confidentialitate"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline"
+                >
+                  informarea privind datele
+                </a>
+                .
+              </span>
+            </label>
+          </div>
+
           <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
-              disabled={submitting}
+              disabled={submitting || !publicationAcknowledged}
               className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 disabled:opacity-50"
             >
               Anulează
