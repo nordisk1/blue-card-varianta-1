@@ -18,6 +18,7 @@ import ProfileDashboard from '@/components/profile/ProfileDashboard';
 import NewPasswordForm from '@/components/admin/NewPasswordForm';
 import AffiliatePanel from '@/components/affiliate/AffiliatePanel';
 import BrandLogo from '@/components/layout/BrandLogo';
+import AdminInboxPanel from '@/components/account/AdminInboxPanel';
 
 export default function AccountPage() {
   const {
@@ -325,7 +326,10 @@ export default function AccountPage() {
           }}
         />
       ) : (
-        <ProfileDashboard profile={profile!} onEditProfile={() => setShowProfileForm(true)} />
+        <div className="space-y-6">
+          <AdminInboxPanel userId={user.id} />
+          <ProfileDashboard profile={profile!} onEditProfile={() => setShowProfileForm(true)} />
+        </div>
       )}
     </Shell>
   );

@@ -159,6 +159,7 @@ Funcțiile disponibile în `supabase/functions/` gestionează:
 - aprobarea cererilor Blue Card
 - notificările de activitate
 - trimiterea de emailuri
+- trimiterea invitațiilor multi-canal către grupuri de utilizatori
 - cererile Blue Card vechi
 
 Secretele funcțiilor se configurează în Supabase, nu în frontend:
@@ -174,8 +175,16 @@ STRIPE_COMPANY_PRICE_ID
 STRIPE_COMPANY_MARKETPLACE_PRICE_ID
 STRIPE_UNIONIST_PRICE_ID
 RESEND_API_KEY
+MEETING_INVITATION_FROM
+SMS_WEBHOOK_URL
+SMS_WEBHOOK_TOKEN
 SITE_URL
 ```
+
+Pentru SMS, `SMS_WEBHOOK_URL` trebuie să accepte `POST` JSON cu forma
+`{"to":"+407...","message":"..."}`. Tokenul este opțional și se transmite ca
+`Authorization: Bearer ...`; astfel pot fi conectate Twilio, SMSLink, Sinch sau
+un gateway intern fără a expune secretele în frontend.
 
 Pentru folosirea proiectului legat:
 

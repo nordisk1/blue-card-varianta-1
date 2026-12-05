@@ -3,6 +3,7 @@ import {
   CreditCard,
   Gift,
   LogOut,
+  Send,
   ShieldAlert,
   ShieldCheck,
   Users,
@@ -18,6 +19,7 @@ import ModerationCard from '@/components/admin/ModerationCard';
 import UserAccessCard from '@/components/admin/UserAccessCard';
 import BlueCardReviewCard from '@/components/admin/BlueCardReviewCard';
 import PointsMarketplaceCard from '@/components/admin/PointsMarketplaceCard';
+import MeetingInvitationsCard from '@/components/admin/MeetingInvitationsCard';
 import type { AdminRole } from '@/types/admin';
 
 interface AdminDashboardProps {
@@ -28,7 +30,7 @@ interface AdminDashboardProps {
   onSignOut: () => void;
 }
 
-type AdminSection = 'requests' | 'verifications' | 'members' | 'profiles' | 'moderation' | 'points' | 'system';
+type AdminSection = 'requests' | 'verifications' | 'members' | 'profiles' | 'moderation' | 'points' | 'invitations' | 'system';
 
 export default function AdminDashboard({
   email,
@@ -175,6 +177,19 @@ export default function AdminDashboard({
 
               {isAdmin && <button
                 type="button"
+                onClick={() => setActiveSection('invitations')}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  activeSection === 'invitations'
+                    ? 'bg-brand-700 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900'
+                }`}
+              >
+                <Send className="h-4 w-4" />
+                Invitații
+              </button>}
+
+              {isAdmin && <button
+                type="button"
                 onClick={() => setActiveSection('system')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                   activeSection === 'system'
@@ -245,6 +260,10 @@ export default function AdminDashboard({
               <div className="space-y-6">
                 <PointsMarketplaceCard />
               </div>
+            )}
+
+            {activeSection === 'invitations' && (
+              <MeetingInvitationsCard />
             )}
 
             {activeSection === 'system' && (
