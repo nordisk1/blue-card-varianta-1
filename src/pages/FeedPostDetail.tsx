@@ -59,7 +59,6 @@ export default function FeedPostDetail() {
       <Helmet>
         <title>{post.title} | Feed Blue Card</title>
         <meta name="description" content={post.body.slice(0, 220)} />
-        <link rel="canonical" href={canonical} />
         <meta property="og:title" content={post.title} />
         <meta property="og:description" content={post.body.slice(0, 220)} />
         <meta property="og:url" content={canonical} />

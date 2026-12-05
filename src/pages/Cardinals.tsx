@@ -58,7 +58,6 @@ export default function CardinalsPage() {
           name="keywords"
           content="Cardinals, cursuri calificare construcții, calificare profesională, instalator panouri fotovoltaice, electrician, izolator termic nZEB, instalator gaze, diplome BNR, Blue Card România"
         />
-        <link rel="canonical" href="https://www.bluecard.ro/cardinals" />
         <meta name="robots" content="index, follow" />
 
         <meta property="og:type" content="website" />

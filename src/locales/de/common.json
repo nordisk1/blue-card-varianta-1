@@ -10,10 +10,22 @@
     "homeLabel": "Blue Card - Startseite"
   },
   "actions": {
+    "send": "Senden",
+    "back": "Zurück",
+    "save": "Speichern",
+    "acceptAnswer": "Antwort akzeptieren",
     "sendInvitation": "Einladungen senden",
     "searchMembers": "Mitglieder finden",
     "marketplace": "Marktplatz",
     "createAccount": "Neues Konto",
     "myAccount": "Mein Konto"
+  },
+  "qa": {
+    "answers": "Antworten",
+    "answersWithCount_one": "Antwort ({{count}})",
+    "answersWithCount_other": "Antworten ({{count}})",
+    "unresolved": "Ungelöstes Problem",
+    "professionalSolution": "Professionelle Lösung",
+    "addedBy": "Hinzugefügt von {{name}}"
   }
 }

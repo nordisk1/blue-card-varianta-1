@@ -1,6 +1,8 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { seoLandingPagesBySlug } from '@/data/seo/landingPages';
+import { useTranslation } from 'react-i18next';
+import { supportedLanguages } from '@/i18n';
 
 type SeoEntry = {
   title: string;
@@ -343,9 +345,23 @@ function getSeoEntry(pathname: string): SeoEntry {
 }
 
 export default function RouteSeo() {
+  const { i18n } = useTranslation();
   const { pathname } = useLocation();
   const entry = getSeoEntry(pathname);
-  const canonical = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
+  const baseUrl = `${SITE_URL}${pathname === '/' ? '/' : pathname}`;
+  const language = supportedLanguages.includes(i18n.resolvedLanguage as typeof supportedLanguages[number])
+    ? i18n.resolvedLanguage as typeof supportedLanguages[number]
+    : 'ro';
+  const localizedUrl = (locale: typeof supportedLanguages[number]) =>
+    locale === 'ro' ? baseUrl : `${baseUrl}?lang=${locale}`;
+  const canonical = localizedUrl(language);
+  const languageLocale: Record<typeof supportedLanguages[number], string> = {
+    ro: 'ro-RO',
+    en: 'en-US',
+    fr: 'fr-FR',
+    de: 'de-DE',
+    es: 'es-ES',
+  };
   const robots = entry.noindex
     ? 'noindex, nofollow, noarchive'
     : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1';
@@ -355,7 +371,7 @@ export default function RouteSeo() {
     name: entry.title,
     description: entry.description,
     url: canonical,
-    inLanguage: 'ro-RO',
+    inLanguage: languageLocale[language],
     isPartOf: {
       '@type': 'WebSite',
       name: 'Blue Card România',
@@ -378,9 +394,18 @@ export default function RouteSeo() {
       <meta name="robots" content={robots} />
       <meta name="googlebot" content={robots} />
       <link rel="canonical" href={canonical} />
+      {!entry.noindex && supportedLanguages.map((locale) => (
+        <link
+          key={locale}
+          rel="alternate"
+          hrefLang={locale}
+          href={localizedUrl(locale)}
+        />
+      ))}
+      {!entry.noindex && <link rel="alternate" hrefLang="x-default" href={baseUrl} />}
 
       <meta property="og:type" content={entry.type ?? 'website'} />
-      <meta property="og:locale" content="ro_RO" />
+      <meta property="og:locale" content={languageLocale[language]} />
       <meta property="og:site_name" content="Blue Card România" />
       <meta property="og:title" content={entry.title} />
       <meta property="og:description" content={entry.description} />

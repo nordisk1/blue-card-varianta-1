@@ -1,7 +1,11 @@
 {
   "nav": {
     "home": "Acasă",
+    "magazine": "Revistă",
+    "questions": "Întrebări",
     "answers": "Răspunsuri",
+    "login": "Conectare",
+    "logout": "Deconectare",
     "back": "Înapoi",
     "send": "Trimite",
     "language": "Limba",
@@ -10,10 +14,22 @@
     "homeLabel": "Blue Card - Acasă"
   },
   "actions": {
+    "send": "Trimite",
+    "back": "Înapoi",
+    "save": "Salvează",
+    "acceptAnswer": "Acceptă răspunsul",
     "sendInvitation": "Trimite Invitații",
     "searchMembers": "Caută Membri",
     "marketplace": "Marketplace",
     "createAccount": "Cont Nou",
     "myAccount": "Contul meu"
+  },
+  "qa": {
+    "answers": "Răspunsuri",
+    "answersWithCount_one": "Răspuns ({{count}})",
+    "answersWithCount_other": "Răspunsuri ({{count}})",
+    "unresolved": "Problemă nerezolvată",
+    "professionalSolution": "Soluție profesionistă",
+    "addedBy": "Adăugat de {{name}}"
   }
 }

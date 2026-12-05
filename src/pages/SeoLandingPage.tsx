@@ -38,7 +38,6 @@ export default function SeoLandingPage() {
         <title>{page.title}</title>
         <meta name="description" content={page.description} />
         <meta name="keywords" content={page.keywords.join(', ')} />
-        <link rel="canonical" href={canonical} />
         <meta property="og:url" content={canonical} />
         <meta property="og:title" content={page.title} />
         <meta property="og:description" content={page.description} />

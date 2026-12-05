@@ -131,10 +131,6 @@ export default function ComunitateDetaliiIntrebare() {
           name="description"
           content={`${question.title}. Întrebare din categoria ${question.category}, cu răspunsuri tehnice și soluții de la profesioniștii comunității Blue Card. ${question.content.slice(0, 120)}`}
         />
-        <link
-          rel="canonical"
-          href={`https://www.bluecard.ro/comunitate/intrebari/${question.id}`}
-        />
         <meta property="og:title" content={`${question.title} | Blue Card Q&A`} />
         <meta
           property="og:description"

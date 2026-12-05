@@ -1,7 +1,11 @@
 {
   "nav": {
     "home": "Home",
+    "magazine": "Magazine",
+    "questions": "Questions",
     "answers": "Answers",
+    "login": "Log in",
+    "logout": "Log out",
     "back": "Back",
     "send": "Send",
     "language": "Language",
@@ -10,10 +14,22 @@
     "homeLabel": "Blue Card - Home"
   },
   "actions": {
+    "send": "Send",
+    "back": "Back",
+    "save": "Save",
+    "acceptAnswer": "Accept answer",
     "sendInvitation": "Send Invitations",
     "searchMembers": "Find Members",
     "marketplace": "Marketplace",
     "createAccount": "New Account",
     "myAccount": "My Account"
+  },
+  "qa": {
+    "answers": "Answers",
+    "answersWithCount_one": "Answer ({{count}})",
+    "answersWithCount_other": "Answers ({{count}})",
+    "unresolved": "Unresolved issue",
+    "professionalSolution": "Professional solution",
+    "addedBy": "Added by {{name}}"
   }
 }

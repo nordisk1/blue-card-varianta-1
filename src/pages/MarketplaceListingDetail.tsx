@@ -38,7 +38,6 @@ export default function MarketplaceListingDetail() {
       <Helmet>
         <title>{product.title} | Marketplace Blue Card</title>
         <meta name="description" content={`${product.title}, ${formatPrice(product.price)}. ${product.description.slice(0, 170)}`} />
-        <link rel="canonical" href={canonical} />
         <meta property="og:title" content={product.title} />
         <meta property="og:description" content={product.description.slice(0, 220)} />
         <meta property="og:url" content={canonical} />

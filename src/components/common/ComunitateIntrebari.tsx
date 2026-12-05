@@ -23,6 +23,7 @@ import {
 } from '@/lib/community-qa';
 import { useAuth } from '@/lib/use-auth';
 import { requestAccount } from '@/lib/auth-required';
+import { useTranslation } from 'react-i18next';
 
 const CATEGORIES = [
   { id: 'all', label: 'Toate', icon: Layout },
@@ -37,6 +38,7 @@ function errorMessage(error: unknown, fallback: string) {
 }
 
 export default function ComunitateIntrebari() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [questions, setQuestions] = useState<CommunityQuestion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -111,7 +113,7 @@ export default function ComunitateIntrebari() {
               to="/"
               className="text-sm font-semibold text-brand-700 transition-colors hover:text-brand-800"
             >
-              Acasă
+              {t('nav.home')}
             </Link>
           </div>
         </div>
@@ -164,8 +166,11 @@ export default function ComunitateIntrebari() {
             <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-                  Comunitate Q&amp;A
+                  {t('nav.answers')}
                 </h1>
+                <p className="mt-1 text-sm text-fb-text-sec">
+                  {t('qa.answersWithCount', { count: questions.length })}
+                </p>
                 <p className="mt-2 text-slate-600">
                   Întreabă un inginer sau un membru certificat Blue Card.
                 </p>
