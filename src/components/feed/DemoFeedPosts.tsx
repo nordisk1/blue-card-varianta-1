@@ -28,7 +28,7 @@ export default function DemoFeedPosts() {
       <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
         {demoProfiles.flatMap((profile) =>
           profile.posts.map((post, index) => (
-            <article key={`${profile.slug}-${index}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <article key={`${profile.slug}-${index}`} className="overflow-hidden rounded-lg bg-fb-card shadow-sm">
               {/* Author header */}
               <a href={`/exemple-profile/${profile.slug}`} className="flex items-center gap-3 p-4 hover:bg-slate-50">
                 <img src={profile.avatar} alt="" loading="lazy" className="h-11 w-11 rounded-xl object-cover" />

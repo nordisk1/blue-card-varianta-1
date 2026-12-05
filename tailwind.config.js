@@ -4,6 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
+        fb: {
+          bg: '#F0F2F5',
+          card: '#FFFFFF',
+          blue: '#1877F2',
+          text: {
+            main: '#050505',
+            sec: '#65676B',
+          },
+          'button-secondary': '#E4E6EB',
+          hover: '#F2F2F2',
+        },
         brand: {
           50: '#eff6ff',
           100: '#dbeafe',
@@ -14,6 +25,9 @@ export default {
           800: '#1e40af',
           900: '#1e3a8a',
           950: '#172554',
+        },
+        fontFamily: {
+          sans: ['"Segoe UI Historic"', '"Segoe UI"', 'Helvetica', 'Arial', 'sans-serif'],
         },
         gold: {
           300: '#fde68a',

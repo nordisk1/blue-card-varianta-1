@@ -11,7 +11,7 @@ interface MarketplaceFilterBarProps {
 }
 
 const inputClass =
-  'mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-700/15';
+  'mt-2 w-full rounded-full bg-fb-bg px-4 py-2 text-[15px] text-fb-text-main placeholder:text-fb-text-sec transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-fb-blue';
 
 export default function MarketplaceFilterBar({
   filters,
@@ -24,7 +24,7 @@ export default function MarketplaceFilterBar({
     filters.minPrice !== '' || filters.maxPrice !== '' || filters.city !== '' || filters.category !== '';
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <section className="rounded-lg bg-fb-card p-4 shadow-sm">
       <div role="group" aria-label="Categorie" className="flex flex-wrap gap-2">
         {[{ value: '', label: 'Toate' }, ...PRODUCT_CATEGORIES.map((c) => ({ value: c, label: PRODUCT_CATEGORY_LABELS[c] }))].map(
           (option) => {
@@ -35,10 +35,10 @@ export default function MarketplaceFilterBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onChange({ ...filters, category: option.value })}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                className={`rounded-md px-4 py-2 text-[15px] font-semibold transition-colors ${
                   active
-                    ? 'bg-brand-700 text-white shadow-md'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:border-brand-700 hover:text-brand-700'
+                    ? 'bg-fb-blue text-white'
+                    : 'bg-fb-button-secondary text-fb-text-main hover:bg-[#D8DADF]'
                 }`}
               >
                 {option.label}
@@ -94,7 +94,7 @@ export default function MarketplaceFilterBar({
           type="button"
           onClick={() => onChange(EMPTY_FILTERS)}
           disabled={!isFiltered}
-          className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-brand-700 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-fb-button-secondary px-4 py-2 text-[15px] font-semibold text-fb-text-main transition-colors hover:bg-[#D8DADF] disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RotateCcw className="h-4 w-4" />
           Resetează

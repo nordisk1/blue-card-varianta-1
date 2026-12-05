@@ -13,6 +13,12 @@ body,
   min-height: 100%;
 }
 
+body {
+  background: #f0f2f5;
+  color: #050505;
+  font-family: 'Segoe UI Historic', 'Segoe UI', Helvetica, Arial, sans-serif;
+}
+
 img,
 video {
   max-width: 100%;

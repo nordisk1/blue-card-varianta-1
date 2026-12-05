@@ -76,11 +76,11 @@ export default function ReviewsSection({
   );
 
   return (
-    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section className="mt-8 rounded-lg bg-fb-card p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="flex items-center gap-2 text-2xl font-bold leading-[1.2] text-slate-900">
+            <h2 className="flex items-center gap-2 text-xl font-semibold leading-[1.2] text-fb-text-main">
               <Star className="h-6 w-6 fill-amber-400 text-amber-500" />
               Recenzii și steluțe
             </h2>
@@ -112,7 +112,7 @@ export default function ReviewsSection({
               <button
                 type="button"
                 onClick={() => setFormOpen(true)}
-                className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-brand-800 hover:shadow-md"
+                className="inline-flex items-center gap-2 rounded-md bg-fb-blue px-4 py-2 text-[15px] font-bold text-white transition-colors hover:bg-[#166FE5]"
               >
                 <Star className="h-4 w-4 fill-amber-300 text-amber-400" />
                 {existingReview ? 'Editează recenzia ta' : 'Lasă o recenzie'}
@@ -123,7 +123,7 @@ export default function ReviewsSection({
               <button
                 type="button"
                 onClick={() => requestAccount('lăsa o recenzie')}
-                className="inline-flex items-center gap-2 rounded-full border border-brand-700 px-5 py-2 text-xs sm:text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+                className="inline-flex items-center gap-2 rounded-md bg-fb-button-secondary px-4 py-2 text-[15px] font-semibold text-fb-text-main transition hover:bg-[#D8DADF]"
               >
                 <Star className="h-4 w-4 text-brand-700" />
                 Lasă o recenzie
@@ -151,7 +151,7 @@ export default function ReviewsSection({
         {!loading && loadError && <p className="py-4 text-sm text-red-700">{loadError}</p>}
 
         {!loading && !loadError && reviews.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+          <div className="rounded-lg bg-fb-bg p-8 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-500">
               <Star className="h-6 w-6" />
             </div>

@@ -92,7 +92,7 @@ export default function ProfileDashboard({ profile, onEditProfile }: ProfileDash
     <div className="space-y-8">
       {/* Profile summary card */}
       <section
-        className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition sm:p-8 ${
+        className={`rounded-lg bg-fb-card p-4 shadow-sm transition sm:p-5 ${
           profile.slug
             ? 'cursor-pointer hover:border-brand-200 hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-700/15'
             : ''
@@ -167,8 +167,8 @@ export default function ProfileDashboard({ profile, onEditProfile }: ProfileDash
               <p className="text-sm font-semibold uppercase tracking-widest text-brand-700">
                 {isCompany ? 'Cont firmă' : 'Cont personal'}
               </p>
-              <h1 className="mt-2 text-2xl font-bold leading-[1.2] text-slate-900">{profile.full_name}</h1>
-              <p className="mt-1 text-sm text-slate-500">
+              <h1 className="mt-2 text-xl font-semibold leading-[1.2] text-fb-text-main">{profile.full_name}</h1>
+              <p className="mt-1 text-[13px] text-fb-text-sec">
                 {isCompany && profile.company_type
                   ? COMPANY_TYPE_LABELS[profile.company_type]
                   : profile.profession}
@@ -188,7 +188,7 @@ export default function ProfileDashboard({ profile, onEditProfile }: ProfileDash
           </button>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <InfoRow icon={<Phone className="h-4 w-4" />} label="Telefon" value={profile.phone} />
           <InfoRow icon={<MapPin className="h-4 w-4" />} label="Județ" value={profile.county} />
           {profile.city && <InfoRow icon={<MapPin className="h-4 w-4" />} label="Localitate" value={profile.city} />}

@@ -248,7 +248,7 @@ export default function FeedPage() {
   })();
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+    <div className="min-h-screen bg-fb-bg font-sans text-fb-text-main antialiased">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           <BrandLogo className="text-slate-900" />
@@ -269,29 +269,29 @@ export default function FeedPage() {
             ref={feedColumnRef}
             className="min-w-0 lg:col-span-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:pr-1"
           >
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand-700">
+            <div className="rounded-lg bg-fb-card p-4 shadow-sm sm:p-4">
+              <p className="inline-flex items-center gap-2 text-[13px] font-semibold text-fb-text-sec">
                 <Newspaper className="h-4 w-4" />
                 Comunitate Blue Card
               </p>
-              <h1 className="mt-2 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">Fluxul comunității</h1>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <h1 className="mt-2 text-[20px] font-bold leading-tight text-fb-text-main sm:text-2xl">Fluxul comunității</h1>
+              <p className="mt-2 text-[15px] leading-normal text-fb-text-sec">
                 Postări, lucrări și anunțuri din comunitate, într-un flux vertical optimizat pentru derulare.
               </p>
               <div className="mt-4">{publishControl}</div>
             </div>
 
-            <div role="group" aria-label="Filtrează feedul" className="mt-4 flex flex-wrap gap-2">
+            <div role="group" aria-label="Filtrează feedul" className="mt-3 flex flex-wrap gap-2 rounded-lg bg-fb-card p-2 shadow-sm">
               {FILTERS.filter((option) => !option.membersOnly || user).map((option) => (
                 <button
                   key={option.value}
                   type="button"
                   onClick={() => setFilter(option.value)}
                   aria-pressed={filter === option.value}
-                  className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-700/20 sm:text-sm ${
+                  className={`rounded-md px-3.5 py-2 text-[15px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-fb-blue ${
                     filter === option.value
-                      ? 'border-brand-700 bg-brand-700 text-white'
-                      : 'border-slate-300 bg-white text-slate-700 hover:border-brand-700 hover:text-brand-700'
+                      ? 'bg-fb-blue text-white'
+                      : 'bg-fb-button-secondary text-fb-text-main hover:bg-[#D8DADF]'
                   }`}
                 >
                   {option.label}
@@ -308,7 +308,7 @@ export default function FeedPage() {
 
             <div className="mt-4 space-y-4">
               {loading && (
-                <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10 text-sm text-slate-600">
+                <div className="flex items-center justify-center gap-3 rounded-lg bg-fb-card p-10 text-[15px] text-fb-text-sec shadow-sm">
                   <Loader2 className="h-5 w-5 animate-spin text-brand-700" />
                   Se încarcă feedul...
                 </div>
@@ -322,8 +322,8 @@ export default function FeedPage() {
               )}
 
               {!loading && !loadError && items.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-                  <p className="text-sm text-slate-600">
+                <div className="rounded-lg bg-fb-card p-8 text-center shadow-sm">
+                  <p className="text-[15px] text-fb-text-sec">
                     {filter === 'liked'
                       ? 'Nu ai apreciat încă nicio postare sau anunț.'
                       : 'Nu există încă postări în această categorie. Publicarea în feed este gratuită pentru conturile active.'}
@@ -358,7 +358,7 @@ export default function FeedPage() {
         onClick={scrollToTop}
         aria-label="Înapoi sus"
         title="Înapoi sus"
-        className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white shadow-lg transition hover:bg-red-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-red-300 sm:bottom-6 sm:right-6"
+        className="fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-fb-blue text-white shadow-lg transition hover:bg-[#166FE5] focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:bottom-6 sm:right-6"
       >
         <ArrowUp className="h-5 w-5" aria-hidden="true" />
       </button>

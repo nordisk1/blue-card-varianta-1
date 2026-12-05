@@ -117,7 +117,7 @@ export default function CompanyPresentation({
 
   return (
     <div className="space-y-8">
-      <section className="overflow-hidden rounded-2xl bg-brand-900 text-white shadow-lg">
+      <section className="overflow-hidden rounded-lg bg-fb-blue text-white shadow-sm">
         <div className="p-6 sm:p-10">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -204,19 +204,19 @@ export default function CompanyPresentation({
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold leading-[1.2] text-slate-900">
+          <section className="rounded-lg bg-fb-card p-4 shadow-sm sm:p-5">
+            <h2 className="text-[17px] font-semibold leading-[1.2] text-fb-text-main">
               {companyType === 'course_provider' ? 'Despre furnizorul de cursuri' : 'Despre noi'}
             </h2>
-            <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-slate-600">
+            <p className="mt-3 whitespace-pre-line text-[15px] leading-normal text-fb-text-sec">
               {profile.bio ?? (companyType === 'course_provider'
                 ? 'Furnizorul nu a adăugat încă o prezentare.'
                 : 'Firma nu a adăugat încă o prezentare.')}
             </p>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="flex items-center gap-2 text-xl font-bold leading-[1.2] text-slate-900">
+          <section className="rounded-lg bg-fb-card p-4 shadow-sm sm:p-5">
+            <h2 className="flex items-center gap-2 text-[17px] font-semibold leading-[1.2] text-fb-text-main">
               {servicesIcon}
               {servicesHeading}
             </h2>
@@ -225,7 +225,7 @@ export default function CompanyPresentation({
                 {services.map((service) => (
                   <li
                     key={service}
-                    className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800"
+                    className="flex items-center gap-3 rounded-lg bg-fb-bg px-4 py-3 text-[15px] font-semibold text-fb-text-main"
                   >
                     <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-brand-700" />
                     {service}
@@ -240,7 +240,7 @@ export default function CompanyPresentation({
           </section>
 
           {companyType === 'materials_supplier' && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-lg bg-fb-card p-4 shadow-sm sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-xl font-bold leading-[1.2] text-slate-900">
                   <Package className="h-5 w-5 text-brand-700" />
@@ -305,7 +305,7 @@ export default function CompanyPresentation({
           )}
 
           {companyType === 'course_provider' && (
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-lg bg-fb-card p-4 shadow-sm sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-xl font-bold leading-[1.2] text-slate-900">
                   <GraduationCap className="h-5 w-5 text-brand-700" />
@@ -351,7 +351,7 @@ export default function CompanyPresentation({
           )}
         </div>
 
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
+        <aside className="h-fit rounded-lg bg-fb-card p-4 shadow-sm lg:sticky lg:top-6">
           <h2 className="text-lg font-bold leading-[1.2] text-slate-900">Date de contact</h2>
           <div className="mt-5 space-y-5">
             <ProfileInfoItem icon={<Phone className="h-4 w-4" />} label="Telefon" value={profile.phone} />

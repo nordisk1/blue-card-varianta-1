@@ -14,7 +14,7 @@ export default function ProductCard({ product, seller }: ProductCardProps) {
   return (
     <Link
       to={`/marketplace/${product.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl"
+      className="group flex flex-col overflow-hidden rounded-lg bg-fb-card text-left shadow-sm transition hover:shadow-md"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
         {cover ? (
@@ -44,8 +44,8 @@ export default function ProductCard({ product, seller }: ProductCardProps) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <h2 className="line-clamp-2 text-lg font-bold leading-[1.2] text-slate-900">{product.title}</h2>
-        <p className="line-clamp-2 text-sm leading-relaxed text-slate-600">{product.description}</p>
+        <h2 className="line-clamp-2 text-[17px] font-semibold leading-[1.2] text-fb-text-main">{product.title}</h2>
+        <p className="line-clamp-2 text-[15px] leading-normal text-fb-text-sec">{product.description}</p>
         <div className="mt-auto flex flex-col gap-1.5 border-t border-slate-100 pt-3 text-sm text-slate-500">
           <span className="flex items-center gap-1.5">
             <MapPin className="h-4 w-4 flex-shrink-0 text-slate-400" />

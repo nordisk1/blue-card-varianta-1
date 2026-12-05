@@ -83,21 +83,21 @@ export default function HeroSection() {
   }, [user?.id]);
 
   return (
-    <section className="relative min-h-screen bg-[#060b13] text-white flex flex-col justify-center px-4 py-6 sm:py-8 lg:px-8 overflow-hidden font-sans select-none">
+    <section className="relative min-h-screen bg-fb-bg text-fb-text-main flex flex-col justify-center px-4 py-6 sm:py-8 lg:px-8 overflow-hidden font-sans select-none">
       {/* Background ambiental discret */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.04),transparent_75%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(24,119,242,0.05),transparent_75%)] pointer-events-none" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] lg:items-center lg:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] xl:gap-10">
         <nav aria-label="Pagini Blue Card" className="hidden lg:block">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 xl:p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400">Descoperă platforma</p>
-            <h2 className="mt-1 text-lg font-bold text-white" style={times}>Navigare rapidă</h2>
+          <div className="rounded-lg bg-fb-card p-4 shadow-sm xl:p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-fb-blue">Descoperă platforma</p>
+            <h2 className="mt-1 text-[17px] font-semibold text-fb-text-main" style={times}>Navigare rapidă</h2>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {pageLinks.map(({ label, path }) => (
                 <Link
                   key={path}
                   to={path}
-                  className="group flex min-h-11 items-center justify-between gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-2 text-left text-[11px] font-semibold leading-tight text-slate-200 transition-colors hover:border-blue-500/60 hover:bg-blue-950/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                  className="group flex min-h-11 items-center justify-between gap-1 rounded-lg bg-transparent px-2.5 py-2 text-left text-[13px] font-semibold leading-tight text-fb-text-main transition-colors hover:bg-fb-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fb-blue"
                 >
                   <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
                   <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0 text-blue-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -105,7 +105,7 @@ export default function HeroSection() {
               ))}
               <Link
                 to={user ? '/cont' : '/cont?mode=signup'}
-                className="flex min-h-11 items-center justify-between gap-1 rounded-lg border border-blue-500/40 bg-blue-600/20 px-2.5 py-2 text-left text-[11px] font-semibold leading-tight text-blue-100 transition-colors hover:bg-blue-600/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                className="flex min-h-11 items-center justify-between gap-1 rounded-md bg-fb-blue px-2.5 py-2 text-left text-[13px] font-bold leading-tight text-white transition-colors hover:bg-[#166FE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fb-blue"
               >
                 {user ? 'Contul meu' : 'Creează cont'}
                 <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0 text-blue-300" />
@@ -121,10 +121,10 @@ export default function HeroSection() {
           <div className="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/20 px-3 py-1 rounded-full text-[10px] uppercase font-mono tracking-wider text-blue-400">
             <ShieldCheck className="w-3.5 h-3.5" /> <span>Sistem Verificare v4.1</span>
           </div>
-          <h1 style={times} className="text-[28px] sm:text-3xl font-normal tracking-tight text-slate-100 leading-tight">
+          <h1 style={times} className="text-[28px] sm:text-3xl font-normal tracking-tight text-fb-text-main leading-tight">
             Registrul Profesioniștilor Verificați
           </h1>
-          <p className="max-w-xs text-[11px] leading-relaxed text-slate-300 mx-auto">
+          <p className="max-w-xs text-[13px] leading-relaxed text-fb-text-sec mx-auto">
             Platforma se află în faza de testare și este supusă modificărilor ulterioare.
           </p>
         </div>
@@ -266,20 +266,20 @@ export default function HeroSection() {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-center gap-3 pt-1 text-center text-[10px] font-light text-slate-400">
+        <div className="flex justify-center gap-3 pt-1 text-center text-[12px] font-normal text-fb-text-sec">
           <span>Confidențialitate</span><span>·</span><span>Termeni</span><span>·</span><span>Blue Card © 2026</span>
         </div>
       </div>
 
         <aside className="hidden lg:block">
-          <div className="rounded-2xl border border-blue-900/50 bg-gradient-to-br from-slate-900/80 to-[#091524] p-5 text-left xl:p-7">
+          <div className="rounded-lg bg-fb-card p-5 text-left shadow-sm xl:p-7">
             <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400">
               <ShieldCheck className="h-4 w-4" /> Despre Blue Card
             </span>
-            <h2 className="mt-4 text-2xl leading-tight text-white xl:text-3xl" style={times}>
+            <h2 className="mt-4 text-2xl font-semibold leading-tight text-fb-text-main xl:text-3xl" style={times}>
               O platformă dedicată profesioniștilor
             </h2>
-            <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-300">
+            <div className="mt-5 space-y-4 text-[15px] leading-normal text-fb-text-sec">
               <p>Aceasta este o platformă dedicată profesioniștilor.</p>
               <p>
                 Verificarea se face de către comunitate prin aprecieri, comentarii și recenzii,

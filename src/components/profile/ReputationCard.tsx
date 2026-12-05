@@ -77,14 +77,14 @@ export default function ReputationCard({
   };
 
   return (
-    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section className="mt-8 rounded-lg bg-fb-card p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-brand-700">
             <Award className="h-4 w-4" />
             Reputație & Aprecieri
           </p>
-          <h2 className="mt-1 text-2xl font-bold leading-[1.2] text-slate-900">
+          <h2 className="mt-1 text-xl font-semibold leading-[1.2] text-fb-text-main">
             Steluțe de reputație
           </h2>
         </div>

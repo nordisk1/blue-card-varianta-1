@@ -126,7 +126,7 @@ export default function MarketplacePage() {
   })();
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+    <div className="min-h-screen bg-fb-bg font-sans text-fb-text-main antialiased">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           <BrandLogo className="text-slate-900" />
@@ -143,10 +143,10 @@ export default function MarketplacePage() {
               <Store className="h-4 w-4" />
               Marketplace Blue Card • Producători Români
             </p>
-            <h1 className="mt-2 text-2xl font-bold leading-[1.2] text-slate-900 sm:text-4xl">
+            <h1 className="mt-2 text-2xl font-bold leading-[1.2] text-fb-text-main sm:text-4xl">
               Materiale la preț de fabrică & servicii verificate
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-3 max-w-2xl text-[15px] leading-normal text-fb-text-sec sm:text-base">
               Materiale de construcții direct de la producători români, echipamente și servicii asigurate de <strong>elita muncitorilor selectați riguros</strong> și <strong>elita firmelor românești</strong>. Fără adaosuri intermediare.
             </p>
             {accessState.freeListingAvailable && (
@@ -168,7 +168,7 @@ export default function MarketplacePage() {
 
         <div className="mt-10">
           {loading && (
-            <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-12 text-sm text-slate-600">
+            <div className="flex items-center justify-center gap-3 rounded-lg bg-fb-card p-12 text-[15px] text-fb-text-sec shadow-sm">
               <Loader2 className="h-5 w-5 animate-spin text-brand-700" />
               Se încarcă anunțurile...
             </div>

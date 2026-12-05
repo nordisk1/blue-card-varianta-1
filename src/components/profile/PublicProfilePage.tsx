@@ -159,7 +159,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-fb-bg">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-brand-700" />
       </div>
     );
@@ -167,7 +167,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
 
   if (notFound || !profile) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-5 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-fb-bg px-5 text-center">
         <AlertCircle className="h-12 w-12 text-slate-300" />
         <h1 className="mt-4 text-xl font-bold text-slate-900">Profilul nu a fost găsit</h1>
         <p className="mt-2 text-sm text-slate-600">Este posibil ca profilul să nu mai existe.</p>
@@ -193,7 +193,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+    <div className="min-h-screen bg-fb-bg font-sans text-fb-text-main antialiased">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5 sm:px-8">
           <BrandLogo className="text-slate-900" />
@@ -223,7 +223,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
             onAvatarChange={handleAvatarChange}
           />
         ) : (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <section className="rounded-lg bg-fb-card p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-semibold uppercase tracking-widest text-brand-700">Profil meseriaș</p>
@@ -247,10 +247,10 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
             <div className="mt-4 flex flex-wrap items-center gap-5">
               <ProfileAvatar avatarUrl={profile.avatar_url} name={profile.full_name} size="md" />
               <div className="min-w-0">
-                <h1 className="text-3xl font-bold leading-[1.2] text-slate-900 sm:text-4xl">
+                <h1 className="text-2xl font-semibold leading-[1.2] text-fb-text-main sm:text-3xl">
                   {profile.full_name}
                 </h1>
-                <p className="mt-2 text-base text-slate-600">
+                <p className="mt-2 text-[15px] text-fb-text-sec">
                   {profile.profession}
                   {' · '}
                   {profile.county}
@@ -270,7 +270,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
             </div>
 
             {profile.bio && (
-              <p className="mt-4 text-base leading-relaxed text-slate-600">{profile.bio}</p>
+              <p className="mt-4 text-[15px] leading-normal text-fb-text-main">{profile.bio}</p>
             )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -336,7 +336,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
                 {works.map((work) => (
                 <article
                   key={work.id}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                  className="overflow-hidden rounded-lg bg-fb-card shadow-sm transition-shadow hover:shadow-md"
                 >
                   <div className="grid grid-cols-3 gap-0.5">
                     {work.photos.slice(0, 3).map((photo) => {

@@ -41,7 +41,7 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
     const cover = product.photos[0];
     const target: LikeTarget = { kind: 'product', id: product.id, authorId: product.seller_id };
     return (
-      <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+      <article className="flex h-full flex-col overflow-hidden rounded-lg bg-fb-card shadow-sm">
         {cover && (
           <img
             src={listingPhotoUrl(cover)}
@@ -50,11 +50,11 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
             className="aspect-[4/3] w-full object-cover"
           />
         )}
-        <div className="flex flex-1 flex-col p-6">
+        <div className="flex flex-1 flex-col p-4">
           <CardHeader icon={<Store className="h-4 w-4" />} label="Marketplace" date={item.created_at} />
-          <Link to={`/marketplace/${product.id}`} className="mt-4 text-lg font-bold leading-snug text-slate-900 hover:text-brand-700">{product.title}</Link>
-          <p className="mt-1 text-xl font-bold text-brand-700">{formatPrice(product.price)}</p>
-          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">{product.description}</p>
+          <Link to={`/marketplace/${product.id}`} className="mt-3 text-[17px] font-semibold leading-snug text-fb-text-main hover:text-fb-blue">{product.title}</Link>
+          <p className="mt-1 text-[17px] font-semibold text-fb-blue">{formatPrice(product.price)}</p>
+          <p className="mt-2 line-clamp-3 text-[15px] leading-normal text-fb-text-main">{product.description}</p>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 text-sm text-slate-500">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-slate-400" />
@@ -97,10 +97,10 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
   };
 
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex h-full flex-col rounded-lg bg-fb-card p-4 shadow-sm">
       <CardHeader icon={<Icon className="h-4 w-4" />} label={FEED_CATEGORY_LABELS[post.category]} date={post.created_at} />
-      <Link to={`/feed/${post.id}`} className="mt-4 text-lg font-bold leading-snug text-slate-900 hover:text-brand-700">{post.title}</Link>
-      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600">{post.body}</p>
+      <Link to={`/feed/${post.id}`} className="mt-3 text-[17px] font-semibold leading-snug text-fb-text-main hover:text-fb-blue">{post.title}</Link>
+      <p className="mt-2 whitespace-pre-line text-[15px] leading-normal text-fb-text-main">{post.body}</p>
       {post.photos.length > 0 && (
         <PostPhotos
           paths={post.photos}
@@ -268,7 +268,7 @@ function CardHeader({ icon, label, date }: { icon: React.ReactNode; label: strin
         {icon}
         {label}
       </span>
-      <time className="text-xs text-slate-400" dateTime={date}>
+      <time className="text-[13px] text-fb-text-sec" dateTime={date}>
         {dateFormatter.format(new Date(date))}
       </time>
     </div>

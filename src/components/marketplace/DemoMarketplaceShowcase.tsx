@@ -23,7 +23,7 @@ export default function DemoMarketplaceShowcase() {
 
       <div className="mt-6 grid gap-5 md:grid-cols-2">
         {demoProfiles.map((profile) => (
-          <article key={profile.slug} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <article key={profile.slug} className="overflow-hidden rounded-lg bg-fb-card shadow-sm">
             {/* Profile header */}
             <a href={`/exemple-profile/${profile.slug}`} className="flex items-center gap-4 p-4 hover:bg-slate-50">
               <img src={profile.avatar} alt="" loading="lazy" className="h-14 w-14 rounded-xl object-cover" />
