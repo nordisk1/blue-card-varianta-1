@@ -1,4 +1,4 @@
-export const PRIVACY_POLICY_VERSION = '2026-12-04-v1';
+export const PRIVACY_POLICY_VERSION = '2026-12-05-v2';
 
 interface PrivacyAgreementProps {
   acknowledged: boolean;
@@ -31,9 +31,12 @@ export default function PrivacyAgreement({
         <input type="checkbox" required className="mt-1 h-4 w-4" checked={promotionAccepted}
           onChange={(event) => onPromotionChange(event.target.checked)} disabled={disabled} />
         <span>
-          Înțeleg că profilul completat poate deveni o carte de vizită publică și îl mandatez pe operatorul
-          Blue Card să îl prezinte pe platformă pentru promovarea serviciilor mele. Datele publice pot fi
-          indexate de motoare de căutare. Pot contacta operatorul pentru solicitări privind datele mele.
+          Cunosc și doresc ca datele mele să fie publice, inclusiv numărul de telefon. Cunosc și doresc
+          să fiu informat sau apelat în legătură cu serviciile oferite de mine și cu activitățile
+          comunității Blue Card, atât telefonic, cât și prin email sau SMS. Înțeleg că profilul completat
+          poate deveni o carte de vizită publică și mandatez operatorul Blue Card să îl prezinte pe
+          platformă pentru promovarea serviciilor mele. Datele publice pot fi indexate de motoarele de
+          căutare. Pot contacta operatorul pentru solicitări privind datele mele.
         </span>
       </label>
       <p className="text-xs text-slate-500">
