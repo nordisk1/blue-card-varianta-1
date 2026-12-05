@@ -81,16 +81,20 @@ const navStructure = [
     icon: <HardHat className="w-4 h-4" />,
   },
   {
-    type: 'single',
-    name: 'Caută Membri',
-    path: '/membri',
-    icon: <Search className="w-4 h-4" />,
-  },
-  {
     type: 'group',
     groupName: 'Comunitate',
     icon: <Users className="w-4 h-4" />,
     links: [
+      {
+        name: 'Caută Membri',
+        path: '/membri',
+        icon: <Search className="w-4 h-4" />,
+      },
+      {
+        name: 'Chestionare',
+        path: '/chestionare',
+        icon: <BookOpen className="w-4 h-4" />,
+      },
       {
         name: 'Feedul comunității',
         path: '/feed',
@@ -384,12 +388,12 @@ export default function Navbar() {
         <div ref={mobileMenuRef} className="max-h-[85vh] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-4 shadow-xl xl:hidden">
           <div className="mb-4 grid grid-cols-2 gap-2">
             <Link
-              to="/membri"
+              to="/chestionare"
               onClick={closeMobileMenu}
               className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-3 text-xs font-black text-white shadow-sm transition hover:bg-blue-700"
             >
-              <Search className="h-4 w-4" />
-              {t('actions.searchMembers')}
+              <BookOpen className="h-4 w-4" />
+              Chestionare
             </Link>
 
             <Link

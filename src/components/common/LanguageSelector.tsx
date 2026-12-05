@@ -42,11 +42,10 @@ export default function LanguageSelector() {
         aria-label={t('nav.language')}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#F0F2F5] px-3 py-2 text-sm font-semibold text-[#050505] transition hover:bg-[#E4E6EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2]"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#F0F2F5] px-2.5 py-2 text-sm font-bold text-[#050505] transition hover:bg-[#E4E6EB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1877F2]"
       >
         <Globe2 className="h-4 w-4 text-[#1877F2]" aria-hidden="true" />
-        <span className="hidden sm:inline">{currentLanguage.name}</span>
-        <span className="sm:hidden">{currentLanguage.shortName}</span>
+        <span>{currentLanguage.shortName}</span>
         <ChevronDown
           className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
