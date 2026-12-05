@@ -55,6 +55,11 @@ export default function HeroSection() {
       : 'Profesioniști verificați în construcții');
   const subCode = profile?.user_id ? profile.user_id.slice(0, 8).toUpperCase() : 'BC · PREVIEW';
   const times = { fontFamily: '"Times New Roman", Times, serif' };
+  const profileDestination = user
+    ? profile?.slug
+      ? `/profil/${profile.slug}`
+      : '/cont'
+    : '/cont?mode=signup';
 
   useEffect(() => {
     let cancelled = false;
@@ -129,7 +134,11 @@ export default function HeroSection() {
           </p>
         </div>
         {/* Card stilizat fără date fictive rasterizate */}
-        <div className="relative aspect-[1.35/1] sm:aspect-[1.91/1] w-full rounded-2xl border border-blue-900/40 bg-[#091524] text-left shadow-2xl overflow-hidden group">
+        <Link
+          to={profileDestination}
+          aria-label={user ? 'Deschide profilul meu Blue Card' : 'Creează un cont Blue Card'}
+          className="group relative block aspect-[1.35/1] w-full overflow-hidden rounded-2xl border border-blue-900/40 bg-[#091524] text-left shadow-2xl transition hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(15,23,42,0.28)] focus:outline-none focus-visible:ring-4 focus-visible:ring-fb-blue/30 sm:aspect-[1.91/1]"
+        >
           <div className="absolute inset-0 bg-gradient-to-br from-[#12385c] via-[#071727] to-[#020b15]" />
           <div
             className="pointer-events-none absolute inset-0 opacity-25"
@@ -190,7 +199,7 @@ export default function HeroSection() {
               </div>
             </div>
           </div>
-        </div>
+        </Link>
 
         {/* Caseta Premium Expandabilă cu Scris Galben */}
         <motion.div layout onClick={() => setExpanded(!expanded)} className="bg-gradient-to-r from-slate-950 to-indigo-950 border border-slate-800 rounded-xl p-3.5 text-left cursor-pointer transition-all hover:border-slate-700 relative overflow-hidden">
