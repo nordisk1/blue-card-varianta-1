@@ -184,6 +184,45 @@ export default function ArticlePage({ slug }: { slug: string }) {
                 </p>
               ))}
             </div>
+
+            {article.media && article.media.length > 0 && (
+              <section className="mt-10" aria-labelledby="reporter-media-title">
+                <h2 id="reporter-media-title" className="text-xl font-bold text-slate-900">
+                  Fotografii și materiale video
+                </h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  {article.media.map((item, index) => (
+                    <figure
+                      key={`${item.url}-${index}`}
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950"
+                    >
+                      {item.type === 'video' ? (
+                        <video
+                          src={item.url}
+                          controls
+                          preload="metadata"
+                          playsInline
+                          className="max-h-[32rem] w-full bg-black"
+                          aria-label={item.caption || `Videoclip articol ${index + 1}`}
+                        />
+                      ) : (
+                        <img
+                          src={item.url}
+                          alt={item.caption || `${article.title}, fotografie ${index + 1}`}
+                          loading="lazy"
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                      )}
+                      {item.caption && (
+                        <figcaption className="bg-white px-4 py-3 text-sm text-slate-600">
+                          {item.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
           </article>
         </main>
       </div>
