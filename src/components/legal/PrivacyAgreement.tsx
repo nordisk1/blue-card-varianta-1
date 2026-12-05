@@ -18,7 +18,7 @@ export default function PrivacyAgreement({
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700">
       <label className="flex items-start gap-3">
-        <input type="checkbox" className="mt-1 h-4 w-4" checked={acknowledged}
+        <input type="checkbox" required className="mt-1 h-4 w-4" checked={acknowledged}
           onChange={(event) => onAcknowledgedChange(event.target.checked)} disabled={disabled} />
         <span>
           Confirm că am citit și înțeles{' '}
@@ -28,7 +28,7 @@ export default function PrivacyAgreement({
         </span>
       </label>
       <label className="flex items-start gap-3">
-        <input type="checkbox" className="mt-1 h-4 w-4" checked={promotionAccepted}
+        <input type="checkbox" required className="mt-1 h-4 w-4" checked={promotionAccepted}
           onChange={(event) => onPromotionChange(event.target.checked)} disabled={disabled} />
         <span>
           Înțeleg că profilul completat poate deveni o carte de vizită publică și îl mandatez pe operatorul

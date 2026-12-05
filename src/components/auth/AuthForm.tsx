@@ -339,6 +339,12 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
   };
 
   const handleOAuthSignIn = async (provider: OAuthProvider) => {
+    if (!privacyAcknowledged || !promotionAccepted) {
+      setStatus('error');
+      setMessage('Bifează ambele confirmări privind datele personale și promovarea profilului înainte de conectarea socială.');
+      return;
+    }
+
     setStatus('submitting');
     setMessage('');
 
@@ -483,11 +489,24 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
           </p>
 
           <form onSubmit={handleSignIn} noValidate className="mt-6 space-y-5">
+            <div>
+              <p className="mb-3 text-sm font-semibold text-slate-800">
+                Confirmă înainte de conectarea cu Google, Facebook sau LinkedIn:
+              </p>
+              <PrivacyAgreement
+                acknowledged={privacyAcknowledged}
+                promotionAccepted={promotionAccepted}
+                onAcknowledgedChange={setPrivacyAcknowledged}
+                onPromotionChange={setPromotionAccepted}
+                disabled={submitting}
+              />
+            </div>
             <div className="grid grid-cols-3 gap-3 mb-6">
               <button
                 type="button"
                 onClick={() => void handleOAuthSignIn('google')}
-                className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2.5 transition hover:bg-slate-50"
+                disabled={submitting || !privacyAcknowledged || !promotionAccepted}
+                className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2.5 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 title="Conectare cu Google"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
@@ -512,7 +531,8 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
               <button
                 type="button"
                 onClick={() => void handleOAuthSignIn('facebook')}
-                className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2.5 transition hover:bg-slate-50"
+                disabled={submitting || !privacyAcknowledged || !promotionAccepted}
+                className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2.5 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 title="Conectare cu Facebook"
               >
                 <svg className="h-5 w-5 fill-[#1877F2]" viewBox="0 0 24 24">
@@ -522,7 +542,8 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
               <button
                 type="button"
                 onClick={() => void handleOAuthSignIn('linkedin_oidc')}
-                className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2.5 transition hover:bg-slate-50"
+                disabled={submitting || !privacyAcknowledged || !promotionAccepted}
+                className="flex items-center justify-center rounded-xl border border-slate-200 bg-white py-2.5 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 title="Conectare cu LinkedIn"
               >
                 <svg className="h-5 w-5 fill-[#0A66C2]" viewBox="0 0 24 24">
@@ -1150,7 +1171,7 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
             {/* Submit button */}
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !privacyAcknowledged || !promotionAccepted}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-700 px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:bg-brand-800 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70"
             >
               {submitting && <Loader2 className="h-5 w-5 animate-spin" />}
