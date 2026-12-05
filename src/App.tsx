@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer';
 import Sindicat from './components/blue-card/Sindicat';
 import RouteSeo from '@/components/common/RouteSeo';
 import ScrollToTop from '@/components/common/ScrollToTop';
+import BackButton from '@/components/common/BackButton';
 
 // Pages - Lazy Loaded for performance
 const HeroSection = lazy(() => import('@/components/blue-card/HeroSection'));
@@ -77,6 +78,7 @@ function App() {
       <ScrollToTop />
         <div className="min-h-screen bg-white flex flex-col font-sans antialiased">
           <Navbar />
+          <BackButton />
 
           <main className="flex-grow">
             <Suspense fallback={<PageLoader />}>
