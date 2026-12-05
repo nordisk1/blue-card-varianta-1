@@ -132,7 +132,7 @@ export default function OrderPhysicalCardPage() {
     <>
       <Helmet>
         <title>Comandă Card Fizic | Blue Card România</title>
-        <meta property="og:image" content="https://bluecard.ro" />
+        <meta property="og:image" content="https://www.bluecard.ro" />
       </Helmet>
 
       <section className="mx-auto my-8 max-w-4xl rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 text-black shadow-sm">

@@ -68,7 +68,7 @@ const fitText = (
 };
 
 export function profileCardUrl(profile: Pick<Profile, 'slug'>) {
-  return `https://bluecard.ro/profil/${profile.slug}`;
+  return `https://www.bluecard.ro/profil/${profile.slug}`;
 }
 
 async function createBaseCard() {

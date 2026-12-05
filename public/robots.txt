@@ -5,5 +5,5 @@ Disallow: /cont
 Disallow: /create-profile
 Disallow: /comanda-card
 
-Sitemap: https://bluecard.ro/sitemap.xml
-Sitemap: https://bluecard.ro/api/sitemap
+Sitemap: https://www.bluecard.ro/sitemap.xml
+Sitemap: https://www.bluecard.ro/api/sitemap

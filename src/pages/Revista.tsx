@@ -343,12 +343,12 @@ export default function Revista() {
         />
         <meta
           property="og:image"
-          content="https://bluecard.ro"
+          content="https://www.bluecard.ro"
         />
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:image"
-          content="https://bluecard.ro"
+          content="https://www.bluecard.ro"
         />
       </Helmet>
 

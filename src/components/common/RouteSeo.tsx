@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { seoLandingPagesBySlug } from '@/data/seo/landingPages';
 
 type SeoEntry = {
   title: string;
@@ -10,7 +11,7 @@ type SeoEntry = {
   schemaType?: 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
 };
 
-const SITE_URL = 'https://bluecard.ro';
+const SITE_URL = 'https://www.bluecard.ro';
 const DEFAULT_IMAGE =
   'https://images.pexels.com/photos/39970082/pexels-photo-39970082.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop';
 
@@ -252,6 +253,15 @@ const routes: Record<string, SeoEntry> = {
 const privatePrefixes = ['/cont', '/create-profile', '/admin-secret-dashboard'];
 
 function getSeoEntry(pathname: string): SeoEntry {
+  const landingPage = seoLandingPagesBySlug.get(pathname.slice(1));
+  if (landingPage) {
+    return {
+      title: landingPage.title,
+      description: landingPage.description,
+      keywords: landingPage.keywords,
+      schemaType: 'WebPage',
+    };
+  }
   if (privatePrefixes.some((prefix) => pathname.startsWith(prefix))) {
     return {
       title: 'Cont și administrare | Blue Card',

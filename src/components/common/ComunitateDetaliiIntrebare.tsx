@@ -133,7 +133,7 @@ export default function ComunitateDetaliiIntrebare() {
         />
         <link
           rel="canonical"
-          href={`https://bluecard.ro/comunitate/intrebari/${question.id}`}
+          href={`https://www.bluecard.ro/comunitate/intrebari/${question.id}`}
         />
         <meta property="og:title" content={`${question.title} | Blue Card Q&A`} />
         <meta

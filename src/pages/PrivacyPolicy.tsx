@@ -60,9 +60,14 @@ export default function PrivacyPolicy() {
             <li>
               Crearea profilului profesional public și prezentarea serviciilor tale
               pe Blue Card — la solicitarea ta, ca parte a serviciului de profil
-              profesional. Numele, fotografia, meseria, localitatea, telefonul,
+              profesional. Numele, fotografia, meseria, localitatea, numărul de telefon,
               descrierea și portofoliul pot deveni publice, în funcție de ce completezi.
               Acest mandat de publicare este separat de analiza opțională.
+            </li>
+            <li>
+              Informarea și contactarea privind serviciile oferite de tine și
+              activitățile comunității Blue Card, telefonic, prin email sau SMS,
+              pe baza acordului express bifat separat.
             </li>
             <li>
               Verificarea solicitărilor Blue Card, administrarea recenziilor și
@@ -100,10 +105,9 @@ export default function PrivacyPolicy() {
           <p className="mt-2">
             Pentru operarea platformei folosim Supabase (autentificare, bază de date și
             fișiere), Vercel (găzduire și, numai cu opțiune activată, analiză), Stripe
-            (plăți și abonamente) și Resend (mesaje electronice). Personalul autorizat
-            al operatorului poate accesa datele numai pentru administrarea serviciilor,
-            verificări și asistență. Datele pot fi comunicate autorităților când legea
-            impune acest lucru.
+            (plăți și abonamente), Resend (mesaje electronice) și furnizorii gateway
+            configurați pentru SMS. Personalul autorizat al operatorului poate accesa
+            datele numai pentru administrarea serviciilor, verificări și asistență.
           </p>
           <p className="mt-2">
             Operatorul declară că datele sunt găzduite în Europa și că nu sunt

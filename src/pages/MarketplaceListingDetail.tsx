@@ -32,7 +32,7 @@ export default function MarketplaceListingDetail() {
   if (loading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-brand-700" /></div>;
   if (!product) return <div className="min-h-screen bg-slate-50 p-10 text-center"><h1 className="text-xl font-bold">Anunțul nu a fost găsit</h1><Link to="/marketplace" className="mt-4 inline-block font-semibold text-brand-700">Înapoi la Marketplace</Link></div>;
 
-  const canonical = `https://bluecard.ro/marketplace/${product.id}`;
+  const canonical = `https://www.bluecard.ro/marketplace/${product.id}`;
   return (
     <div className="min-h-screen bg-slate-50">
       <Helmet>

@@ -53,7 +53,7 @@ export default function FeedPostDetail() {
     return <div className="min-h-screen bg-slate-50 p-10 text-center"><h1 className="text-xl font-bold">Postarea nu a fost găsită</h1><Link to="/feed" className="mt-4 inline-block font-semibold text-brand-700">Înapoi la feed</Link></div>;
   }
 
-  const canonical = `https://bluecard.ro/feed/${post.id}`;
+  const canonical = `https://www.bluecard.ro/feed/${post.id}`;
   return (
     <div className="min-h-screen bg-slate-50">
       <Helmet>

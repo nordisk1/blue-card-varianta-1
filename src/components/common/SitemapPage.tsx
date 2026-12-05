@@ -58,6 +58,30 @@ const entries: SitemapEntry[] = [
     icon: CreditCard,
   },
   {
+    title: 'Verificare meseriaș',
+    href: '/verificare-meserias',
+    description: 'Criteriile și pașii verificării unui profil de meseriaș sau specialist.',
+    icon: Wrench,
+  },
+  {
+    title: 'Verificare firmă de construcții',
+    href: '/verificare-firme-constructii',
+    description: 'Prezentarea și verificarea profilului unei firme sau al unui furnizor.',
+    icon: Users,
+  },
+  {
+    title: 'Cum funcționează verificarea',
+    href: '/cum-functioneaza-verificarea',
+    description: 'Etapele, limitele și criteriile procesului Blue Card.',
+    icon: BookOpenCheck,
+  },
+  {
+    title: 'Suport și întrebări frecvente',
+    href: '/suport',
+    description: 'Ajutor pentru cont, verificare, abonamente, profil și date personale.',
+    icon: LayoutGrid,
+  },
+  {
     title: 'Solicită abonament',
     href: '/solicita',
     description: 'Vezi opțiunile de abonament pentru membrii și firmele din comunitate.',

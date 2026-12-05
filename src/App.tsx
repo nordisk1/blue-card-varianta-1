@@ -8,6 +8,7 @@ import Sindicat from './components/blue-card/Sindicat';
 import RouteSeo from '@/components/common/RouteSeo';
 import ScrollToTop from '@/components/common/ScrollToTop';
 import BackButton from '@/components/common/BackButton';
+import { seoLandingPages } from '@/data/seo/landingPages';
 
 // Pages - Lazy Loaded for performance
 const HeroSection = lazy(() => import('@/components/blue-card/HeroSection'));
@@ -43,6 +44,7 @@ const DemoProfilesPage = lazy(
 );
 const FeedPostDetail = lazy(() => import('@/pages/FeedPostDetail'));
 const MarketplaceListingDetail = lazy(() => import('@/pages/MarketplaceListingDetail'));
+const SeoLandingPage = lazy(() => import('@/pages/SeoLandingPage'));
 
 
 // Helper for dynamic Article routes
@@ -125,6 +127,9 @@ function App() {
                   element={<ComunitateDetaliiIntrebare />}
                 />
                 <Route path="/sitemap" element={<SitemapPage />} />
+                {seoLandingPages.map((page) => (
+                  <Route key={page.slug} path={`/${page.slug}`} element={<SeoLandingPage />} />
+                ))}
 
                 {/* 5. Admin Areas */}
                 <Route path="/admin-secret-dashboard" element={<AdminPage />} />

@@ -92,7 +92,7 @@ export default function BlueCardInfo() {
                 Evaluare • Verificare umană
               </p>
               <div className="absolute bottom-7 right-7">
-                <CardQrCode value={typeof window !== 'undefined' ? window.location.origin : 'https://bluecard.ro'} size={80} />
+                <CardQrCode value={typeof window !== 'undefined' ? window.location.origin : 'https://www.bluecard.ro'} size={80} />
               </div>
             </div>
           </div>

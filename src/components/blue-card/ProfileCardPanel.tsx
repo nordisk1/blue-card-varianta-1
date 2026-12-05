@@ -90,7 +90,7 @@ export default function ProfileCardPanel({ profile, canPrint }: ProfileCardPanel
               <p className="mt-1 truncate text-xs text-slate-400">{location}</p>
             </div>
             <div className="absolute bottom-6 right-6">
-              <CardQrCode value={`https://bluecard.ro/profil/${profile.slug}`} size={92} />
+              <CardQrCode value={`https://www.bluecard.ro/profil/${profile.slug}`} size={92} />
             </div>
           </div>
         ) : (

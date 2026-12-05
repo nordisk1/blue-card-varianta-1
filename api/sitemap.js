@@ -28,7 +28,7 @@ async function fetchRows(table, select, filters = '') {
 }
 
 const url = (path, lastmod, priority = '0.6') =>
-  `<url><loc>${escapeXml(`https://bluecard.ro${path}`)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>${priority}</priority></url>`;
+  `<url><loc>${escapeXml(`https://www.bluecard.ro${path}`)}</loc>${lastmod ? `<lastmod>${new Date(lastmod).toISOString().slice(0, 10)}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>${priority}</priority></url>`;
 
 export default async function handler(_request, response) {
   const [profiles, questions, posts, listings, articles] = await Promise.all([
@@ -45,6 +45,12 @@ export default async function handler(_request, response) {
     url('/marketplace', null, '0.9'),
     url('/revista', null, '0.9'),
     url('/comunitate/intrebari', null, '0.9'),
+    url('/verificare-meserias', null, '0.9'),
+    url('/verificare-firme-constructii', null, '0.9'),
+    url('/verificare-diriginte-santier', null, '0.8'),
+    url('/cum-functioneaza-verificarea', null, '0.8'),
+    url('/intrebari-frecvente', null, '0.7'),
+    url('/suport', null, '0.7'),
     ...profiles.filter((row) => row.slug).map((row) => url(`/profil/${row.slug}`, row.updated_at, '0.7')),
     ...questions.map((row) => url(`/comunitate/intrebari/${row.id}`, row.created_at, '0.7')),
     ...posts.map((row) => url(`/feed/${row.id}`, row.created_at, '0.7')),

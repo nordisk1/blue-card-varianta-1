@@ -40,7 +40,7 @@ export default function CardinalsPage() {
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
     name: 'Cardinals × Blue Card – Centru de Calificare Profesională',
-    url: 'https://bluecard.ro/cardinals',
+    url: 'https://www.bluecard.ro/cardinals',
     description:
       'Centru autorizat de calificare profesională pentru meserii în construcții și instalații, cu diplome recunoscute de Ministerul Muncii și Ministerul Educației.',
     sameAs: ['https://cardinals.ro'],
@@ -58,13 +58,13 @@ export default function CardinalsPage() {
           name="keywords"
           content="Cardinals, cursuri calificare construcții, calificare profesională, instalator panouri fotovoltaice, electrician, izolator termic nZEB, instalator gaze, diplome BNR, Blue Card România"
         />
-        <link rel="canonical" href="https://bluecard.ro/cardinals" />
+        <link rel="canonical" href="https://www.bluecard.ro/cardinals" />
         <meta name="robots" content="index, follow" />
 
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="ro_RO" />
         <meta property="og:site_name" content="Blue Card România" />
-        <meta property="og:url" content="https://bluecard.ro/cardinals" />
+        <meta property="og:url" content="https://www.bluecard.ro/cardinals" />
         <meta
           property="og:title"
           content="Cardinals × Blue Card – Cursuri de Calificare Profesională în Construcții"
