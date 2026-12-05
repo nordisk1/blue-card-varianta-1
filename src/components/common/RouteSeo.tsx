@@ -18,7 +18,7 @@ const routes: Record<string, SeoEntry> = {
   '/': {
     title: 'Blue Card România – Profesioniști verificați în construcții',
     description:
-      'Găsește meseriași și firme din construcții cu experiență documentată, lucrări, recomandări și verificare manuală. Comunitate, materiale, servicii și oportunități profesionale.',
+      'Platformă pentru profesioniști în construcții, cu aprecieri, comentarii și recenzii ale comunității și verificare de către operatori umani, unde este cazul.',
     keywords: [
       'profesioniști în construcții',
       'meseriași verificați',

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShieldCheck, QrCode, Users, ChevronDown,
-  Award, Compass, Briefcase, BookOpen, Rss, Landmark
+  Award, Compass, Briefcase, BookOpen, Rss, Landmark, ArrowUpRight
 } from 'lucide-react';
 import { useAuth } from '@/lib/use-auth';
 import { supabase } from '@/lib/supabase';
@@ -16,6 +16,28 @@ interface RecommendedProfile {
   slug: string;
   account_category: 'individual' | 'company';
 }
+
+const pageLinks = [
+  { label: 'Caută membri', path: '/membri' },
+  { label: 'Feed comunitate', path: '/feed' },
+  { label: 'Marketplace', path: '/marketplace' },
+  { label: 'Revistă', path: '/revista' },
+  { label: 'Întrebări și răspunsuri', path: '/comunitate/intrebari' },
+  { label: 'Construiește cu noi', path: '/nordisk' },
+  { label: 'Blue Card', path: '/blue-card' },
+  { label: 'Abonamente', path: '/solicita' },
+  { label: 'Comandă card', path: '/comanda-card' },
+  { label: 'Chestionare', path: '/chestionare' },
+  { label: 'Cursuri Cardinals', path: '/cardinals' },
+  { label: 'Sindicat', path: '/sindicat' },
+  { label: 'Cod de onoare', path: '/cod-de-onoare' },
+  { label: 'Afiliere', path: '/afiliere' },
+  { label: 'Profile demonstrative', path: '/exemple-profile' },
+  { label: 'Despre noi', path: '/despre-noi' },
+  { label: 'Termeni și condiții', path: '/termeni-si-conditii' },
+  { label: 'Confidențialitate', path: '/confidentialitate' },
+  { label: 'Harta site-ului', path: '/sitemap' },
+];
 
 export default function HeroSection() {
   const { user, profile } = useAuth();
@@ -61,11 +83,38 @@ export default function HeroSection() {
   }, [user?.id]);
 
   return (
-    <section className="relative min-h-screen bg-[#060b13] text-white flex flex-col justify-center px-4 py-6 sm:py-8 overflow-hidden font-sans select-none">
+    <section className="relative min-h-screen bg-[#060b13] text-white flex flex-col justify-center px-4 py-6 sm:py-8 lg:px-8 overflow-hidden font-sans select-none">
       {/* Background ambiental discret */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.04),transparent_75%)] pointer-events-none" />
-      
-      <div className="max-w-md mx-auto w-full space-y-6 relative z-10 text-center">
+
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] lg:items-center lg:gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)] xl:gap-10">
+        <nav aria-label="Pagini Blue Card" className="hidden lg:block">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 xl:p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400">Descoperă platforma</p>
+            <h2 className="mt-1 text-lg font-bold text-white" style={times}>Navigare rapidă</h2>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {pageLinks.map(({ label, path }) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className="group flex min-h-11 items-center justify-between gap-1 rounded-lg border border-slate-800 bg-slate-950/60 px-2.5 py-2 text-left text-[11px] font-semibold leading-tight text-slate-200 transition-colors hover:border-blue-500/60 hover:bg-blue-950/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                >
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+                  <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0 text-blue-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              ))}
+              <Link
+                to={user ? '/cont' : '/cont?mode=signup'}
+                className="flex min-h-11 items-center justify-between gap-1 rounded-lg border border-blue-500/40 bg-blue-600/20 px-2.5 py-2 text-left text-[11px] font-semibold leading-tight text-blue-100 transition-colors hover:bg-blue-600/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              >
+                {user ? 'Contul meu' : 'Creează cont'}
+                <ArrowUpRight aria-hidden="true" className="h-3 w-3 shrink-0 text-blue-300" />
+              </Link>
+            </div>
+          </div>
+        </nav>
+
+      <div className="max-w-md mx-auto w-full space-y-6 text-center">
         
         {/* Titlu și Insignă v4.1 */}
         <div className="space-y-2 pt-4 sm:pt-0">
@@ -220,6 +269,32 @@ export default function HeroSection() {
         <div className="flex justify-center gap-3 pt-1 text-center text-[10px] font-light text-slate-400">
           <span>Confidențialitate</span><span>·</span><span>Termeni</span><span>·</span><span>Blue Card © 2026</span>
         </div>
+      </div>
+
+        <aside className="hidden lg:block">
+          <div className="rounded-2xl border border-blue-900/50 bg-gradient-to-br from-slate-900/80 to-[#091524] p-5 text-left xl:p-7">
+            <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-blue-400">
+              <ShieldCheck className="h-4 w-4" /> Despre Blue Card
+            </span>
+            <h2 className="mt-4 text-2xl leading-tight text-white xl:text-3xl" style={times}>
+              O platformă dedicată profesioniștilor
+            </h2>
+            <div className="mt-5 space-y-4 text-sm leading-relaxed text-slate-300">
+              <p>Aceasta este o platformă dedicată profesioniștilor.</p>
+              <p>
+                Verificarea se face de către comunitate prin aprecieri, comentarii și recenzii,
+                cât și de operatori umani acolo unde este cazul.
+              </p>
+              <p>
+                Înainte de a decide să vă faceți un profil, consultați{' '}
+                <Link to="/termeni-si-conditii" className="font-semibold text-blue-300 underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+                  regulamentele aplicației
+                </Link>.
+              </p>
+              <p>Vă mulțumim!</p>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
   );
