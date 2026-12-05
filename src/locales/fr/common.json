@@ -27,5 +27,18 @@
     "unresolved": "Problème non résolu",
     "professionalSolution": "Solution professionnelle",
     "addedBy": "Ajouté par {{name}}"
+  },
+  "prices": {
+    "tier_1": "1 € / mois",
+    "tier_2": "4 € / mois",
+    "tier_3": "16 € · paiement unique",
+    "tier_4": "20 € / mois",
+    "tier_5": "30 € / mois",
+    "company": "Entreprise",
+    "marketplace": "Marketplace",
+    "physicalCard": "Carte physique",
+    "premium": "Blue Card Premium",
+    "union": "Syndicat",
+    "choose": "Choisir"
   }
 }

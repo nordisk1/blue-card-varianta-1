@@ -22,6 +22,9 @@ import CreateProductModal from '@/components/marketplace/CreateProductModal';
 import CommentsModal from '@/components/feed/CommentsModal';
 import type { CommentTarget } from '@/lib/comments';
 import { requestAccount } from '@/lib/auth-required';
+import { useTranslation } from 'react-i18next';
+import { countries, getViewingCountry, type CountryCode } from '@/lib/country';
+import { translateContent } from '@/lib/content-translation';
 
 const FILTERS: { value: FeedFilter; label: string; membersOnly?: boolean }[] = [
   { value: 'all', label: 'Toate' },
@@ -34,7 +37,21 @@ const FILTERS: { value: FeedFilter; label: string; membersOnly?: boolean }[] = [
 ];
 
 export default function FeedPage() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const { i18n } = useTranslation();
+  const [viewingCountry, setViewingCountry] = useState<CountryCode>(
+    () => getViewingCountry(profile?.country_code, i18n.resolvedLanguage ?? 'ro'),
+  );
+  const [showAllCountries, setShowAllCountries] = useState(false);
+  const currentLanguage = (i18n.resolvedLanguage ?? 'ro').split('-')[0];
+  const languageCountry: Record<string, CountryCode> = {
+    ro: 'RO',
+    en: 'EN',
+    fr: 'FR',
+    de: 'DE',
+    es: 'ES',
+  };
+  const languageRegion = languageCountry[currentLanguage] ?? 'RO';
   const leftColumnRef = useRef<HTMLDivElement>(null);
   const feedColumnRef = useRef<HTMLElement>(null);
   const rightColumnRef = useRef<HTMLDivElement>(null);
@@ -66,9 +83,31 @@ export default function FeedPage() {
     setLoading(true);
     setLoadError('');
     try {
-      const [postRows, market] = await Promise.all([fetchFeedPosts(null), fetchMarketProducts()]);
-      setPosts(postRows);
-      setProducts(market.products);
+      const [postRows, market] = await Promise.all([
+        fetchFeedPosts(null),
+        fetchMarketProducts(),
+      ]);
+      const targetLanguage = i18n.resolvedLanguage?.split('-')[0] ?? 'ro';
+      const translations = await translateContent([
+        ...postRows.flatMap((post) => [
+          { key: `post-title-${post.id}`, text: post.title, from: post.source_language ?? 'ro' },
+          { key: `post-body-${post.id}`, text: post.body, from: post.source_language ?? 'ro' },
+        ]),
+        ...market.products.flatMap((product) => [
+          { key: `product-title-${product.id}`, text: product.title, from: product.source_language ?? 'ro' },
+          { key: `product-description-${product.id}`, text: product.description, from: product.source_language ?? 'ro' },
+        ]),
+      ], targetLanguage);
+      setPosts(postRows.map((post) => ({
+        ...post,
+        translated_title: translations.get(`post-title-${post.id}`) ?? post.title,
+        translated_body: translations.get(`post-body-${post.id}`) ?? post.body,
+      })));
+      setProducts(market.products.map((product) => ({
+        ...product,
+        translated_title: translations.get(`product-title-${product.id}`) ?? product.title,
+        translated_description: translations.get(`product-description-${product.id}`) ?? product.description,
+      })));
       setSellers(market.sellers);
       setFeedShuffleSeed(Math.random());
     } catch {
@@ -76,15 +115,37 @@ export default function FeedPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [i18n.resolvedLanguage]);
 
   useEffect(() => {
     void loadFeed();
   }, [loadFeed]);
 
+  useEffect(() => {
+    setViewingCountry(getViewingCountry(profile?.country_code, i18n.resolvedLanguage ?? 'ro'));
+  }, [profile?.country_code, i18n.resolvedLanguage]);
+
+  useEffect(() => {
+    const updateCountry = (event: Event) => setViewingCountry((event as CustomEvent<CountryCode>).detail);
+    window.addEventListener('bluecard:country-changed', updateCountry);
+    return () => window.removeEventListener('bluecard:country-changed', updateCountry);
+  }, []);
+
   const items: FeedItem[] = useMemo(() => {
     const built = buildFeedItems(posts, products, sellers, filter === 'liked' ? 'all' : filter);
-    const filtered = filter !== 'liked' ? built : built.filter((item) =>
+    const languageFiltered = showAllCountries
+      ? built
+      : built.filter((item) => {
+          const sourceLanguage = item.kind === 'post'
+            ? item.post.source_language
+            : item.product.source_language;
+          const countryCode = item.kind === 'post'
+            ? item.post.country_code
+            : item.product.country_code;
+          const isGlobal = !countryCode || String(countryCode) === 'GLOBAL' || !sourceLanguage;
+          return isGlobal || sourceLanguage === currentLanguage || countryCode === languageRegion;
+        });
+    const filtered = filter !== 'liked' ? languageFiltered : languageFiltered.filter((item) =>
       item.kind === 'post'
         ? engagement.posts.get(item.post.id)?.liked
         : engagement.products.get(item.product.id)?.liked,
@@ -92,7 +153,7 @@ export default function FeedPage() {
     return filter === 'all' || filter === 'liked'
       ? interleavePromotedFeedItems(filtered, feedShuffleSeed)
       : filtered;
-  }, [posts, products, sellers, filter, engagement, feedShuffleSeed]);
+  }, [posts, products, sellers, filter, engagement, feedShuffleSeed, showAllCountries, currentLanguage, languageRegion]);
 
   const blueCardItems = useMemo(
     () =>
@@ -297,6 +358,20 @@ export default function FeedPage() {
                   {option.label}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => setShowAllCountries((value) => !value)}
+                aria-pressed={showAllCountries}
+                className={`rounded-md px-3.5 py-2 text-[15px] font-semibold transition-colors ${
+                  showAllCountries
+                    ? 'bg-fb-blue text-white'
+                    : 'bg-fb-button-secondary text-fb-text-main hover:bg-[#D8DADF]'
+                }`}
+              >
+                {showAllCountries
+                  ? 'Toate țările sunt vizibile'
+                  : `Vreau să văd tot · ${countries[viewingCountry].name}`}
+              </button>
             </div>
 
             {actionError && (

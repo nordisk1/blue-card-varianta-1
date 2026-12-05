@@ -26,6 +26,8 @@ export interface Profile {
   account_status: AccountStatus;
   marketplace_access: boolean;
   blue_card_active: boolean;
+  country_code: 'RO' | 'EN' | 'FR' | 'DE' | 'ES';
+  content_language: 'ro' | 'en' | 'fr' | 'de' | 'es';
   referral_code: string;
   slug: string | null;
   created_at: string;

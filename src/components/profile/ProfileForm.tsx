@@ -13,6 +13,7 @@ import FormError from '@/components/admin/FormError';
 import CompanyDetailsFields from '@/components/profile/CompanyDetailsFields';
 import ProfileVisibilityNotice from '@/components/profile/ProfileVisibilityNotice';
 import { parseServices, validateCompanyDetails, type CompanyDetailsValues } from '@/components/profile/company-details';
+import { countries, countryCodes, type CountryCode } from '@/lib/country';
 
 interface ProfileFormProps {
   existing: Profile | null;
@@ -29,6 +30,7 @@ export default function ProfileForm({ existing, onDone }: ProfileFormProps) {
   const [fullName, setFullName] = useState(existing?.full_name ?? '');
   const [phone, setPhone] = useState(existing?.phone ?? '');
   const [county, setCounty] = useState(existing?.county ?? '');
+  const [countryCode, setCountryCode] = useState<CountryCode>(existing?.country_code ?? 'RO');
   const [city, setCity] = useState(existing?.city ?? '');
   const [age, setAge] = useState(existing?.age?.toString() ?? '');
   const [profession, setProfession] = useState(existing?.profession ?? '');
@@ -88,6 +90,8 @@ export default function ProfileForm({ existing, onDone }: ProfileFormProps) {
       full_name: fullName.trim(),
       phone: phone.trim(),
       county,
+      country_code: countryCode,
+      content_language: countries[countryCode].language,
       city: city.trim() || null,
       bio: bio.trim() || null,
       profile_completed: true,
@@ -229,15 +233,27 @@ export default function ProfileForm({ existing, onDone }: ProfileFormProps) {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <label className="block text-sm font-semibold text-slate-800">
-            Județ
-            <select value={county} onChange={(e) => setCounty(e.target.value)} className={inputClass}>
-              <option value="">Alege județul</option>
-              {counties.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
+            Țară
+            <select
+              value={countryCode}
+              onChange={(event) => setCountryCode(event.target.value as CountryCode)}
+              className={inputClass}
+            >
+              {countryCodes.map((code) => (
+                <option key={code} value={code}>{countries[code].flag} {countries[code].name}</option>
               ))}
             </select>
+          </label>
+          <label className="block text-sm font-semibold text-slate-800">
+            {countryCode === 'RO' ? 'Județ' : 'Regiune / județ'}
+            {countryCode === 'RO' ? (
+              <select value={county} onChange={(e) => setCounty(e.target.value)} className={inputClass}>
+                <option value="">Alege județul</option>
+                {counties.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            ) : (
+              <input value={county} onChange={(e) => setCounty(e.target.value)} className={inputClass} required />
+            )}
           </label>
           <label className="block text-sm font-semibold text-slate-800">
             Localitate (oraș)

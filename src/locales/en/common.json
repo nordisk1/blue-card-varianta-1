@@ -31,5 +31,18 @@
     "unresolved": "Unresolved issue",
     "professionalSolution": "Professional solution",
     "addedBy": "Added by {{name}}"
+  },
+  "prices": {
+    "tier_1": "€1 / month",
+    "tier_2": "€4 / month",
+    "tier_3": "€16 · one time",
+    "tier_4": "€20 / month",
+    "tier_5": "€30 / month",
+    "company": "Company",
+    "marketplace": "Marketplace",
+    "physicalCard": "Physical card",
+    "premium": "Blue Card Premium",
+    "union": "Union",
+    "choose": "Choose plan"
   }
 }

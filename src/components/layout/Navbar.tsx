@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -26,28 +26,9 @@ import {
 import { useAuth } from '@/lib/use-auth';
 import ActivityBell from '@/components/common/ActivityBell';
 import LanguageSelector from '@/components/common/LanguageSelector';
+import { countries, getViewingCountry } from '@/lib/country';
 
-type SingleNavItem = {
-  type: 'single';
-  name: string;
-  path: string;
-  icon: React.ReactNode;
-};
-
-type GroupNavItem = {
-  type: 'group';
-  groupName: string;
-  icon: React.ReactNode;
-  links: {
-    name: string;
-    path: string;
-    icon: React.ReactNode;
-  }[];
-};
-
-type NavItem = SingleNavItem | GroupNavItem;
-
-export const navStructure: NavItem[] = [
+const navStructure = [
   {
     type: 'single',
     name: 'Acasă',
@@ -122,7 +103,7 @@ export const navStructure: NavItem[] = [
       },
     ],
   },
-];
+] as const;
 
 const dropdownLinks = [
   {
@@ -149,12 +130,25 @@ const dropdownLinks = [
 ];
 
 export default function Navbar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
 
   const { user, profile } = useAuth();
+  const [country, setCountry] = useState(
+    () => getViewingCountry(profile?.country_code, i18n.resolvedLanguage ?? 'ro'),
+  );
+
+  useEffect(() => {
+    setCountry(getViewingCountry(profile?.country_code, i18n.resolvedLanguage ?? 'ro'));
+  }, [profile?.country_code, i18n.resolvedLanguage]);
+
+  useEffect(() => {
+    const updateCountry = (event: Event) => setCountry((event as CustomEvent<typeof country>).detail);
+    window.addEventListener('bluecard:country-changed', updateCountry);
+    return () => window.removeEventListener('bluecard:country-changed', updateCountry);
+  }, []);
 
   // Păstrăm regula de acces existentă.
   const hasUnionAccess = Boolean(
@@ -231,7 +225,7 @@ export default function Navbar() {
                   BLUE CARD
                 </span>
                 <span className="mt-1 text-[8px] font-bold uppercase tracking-[0.2em] text-slate-400">
-                  România
+                  {countries[country].name}
                 </span>
               </span>
             </Link>
@@ -353,7 +347,7 @@ export default function Navbar() {
           </div>
 
           {/* CONT + MENIU MOBIL */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex h-full shrink-0 items-center gap-2 sm:gap-2.5">
             <ActivityBell />
             <LanguageSelector />
             <Link

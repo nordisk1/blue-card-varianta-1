@@ -23,6 +23,10 @@ export interface MarketplaceProduct {
   photos: string[];
   listing_type: MarketplaceListingType;
   is_free_listing: boolean;
+  country_code?: 'RO' | 'EN' | 'FR' | 'DE' | 'ES';
+  source_language?: 'ro' | 'en' | 'fr' | 'de' | 'es';
+  translated_title?: string;
+  translated_description?: string;
   created_at: string;
 }
 

@@ -31,5 +31,18 @@
     "unresolved": "Problemă nerezolvată",
     "professionalSolution": "Soluție profesionistă",
     "addedBy": "Adăugat de {{name}}"
+  },
+  "prices": {
+    "tier_1": "5 lei / lună",
+    "tier_2": "20 lei / lună",
+    "tier_3": "80 lei · plată unică",
+    "tier_4": "100 lei / lună",
+    "tier_5": "150 lei / lună",
+    "company": "Firmă",
+    "marketplace": "Marketplace",
+    "physicalCard": "Card fizic",
+    "premium": "Blue Card Premium",
+    "union": "Sindicat",
+    "choose": "Alege planul"
   }
 }

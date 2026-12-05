@@ -207,7 +207,7 @@ export default function MeetingInvitationsCard() {
           ) : recipients.length === 0 ? (
             <p className="py-10 text-center text-sm text-slate-500">Nu există utilizatori pentru aceste filtre.</p>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-left text-[15px]">
               <thead className="sticky top-0 bg-white">
                 <tr className="border-b border-slate-100 text-xs uppercase text-slate-500">
                   <th className="p-3"><span className="sr-only">Selectează</span></th>
@@ -268,9 +268,9 @@ export default function MeetingInvitationsCard() {
         <fieldset className="min-w-52 rounded-lg bg-fb-bg p-4">
           <legend className="px-1 text-sm font-bold text-slate-800">Canale de trimitere</legend>
           {([
-            ['email', Mail, 'Email'],
-            ['sms', Smartphone, 'SMS'],
-            ['internal', MessageSquare, 'Mesaj în site'],
+            ['email', Mail, 'Trimite Email'],
+            ['sms', Smartphone, 'Trimite SMS'],
+            ['internal', MessageSquare, 'Trimite în caseta de mesaje'],
           ] as const).map(([channel, Icon, label]) => (
             <label key={channel} className="mt-3 flex cursor-pointer items-center gap-3 rounded-md bg-white p-3 font-semibold text-slate-700">
               <input
@@ -307,8 +307,8 @@ export default function MeetingInvitationsCard() {
       <button
         type="button"
         onClick={() => void send()}
-        disabled={sending}
-        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-fb-blue px-5 py-3 text-[15px] font-bold text-white transition hover:bg-[#166FE5] disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={sending || selected.size === 0 || channels.size === 0 || message.trim().length < 10}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#1877F2] px-6 py-2 text-[15px] font-bold text-white shadow-sm transition duration-200 hover:bg-[#166FE5] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
         {sending ? 'Se trimit invitațiile...' : t('actions.sendInvitation')}

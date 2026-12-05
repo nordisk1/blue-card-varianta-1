@@ -1,0 +1,11 @@
+.git/
+.vscode/
+node_modules/
+dist/
+build/
+supabase/.branches/
+supabase/storage/
+*.sql
+*.log
+.env
+.env.*

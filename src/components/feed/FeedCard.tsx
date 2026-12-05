@@ -52,9 +52,9 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
         )}
         <div className="flex flex-1 flex-col p-4">
           <CardHeader icon={<Store className="h-4 w-4" />} label="Marketplace" date={item.created_at} />
-          <Link to={`/marketplace/${product.id}`} className="mt-3 text-[17px] font-semibold leading-snug text-fb-text-main hover:text-fb-blue">{product.title}</Link>
+          <Link to={`/marketplace/${product.id}`} className="mt-3 text-[17px] font-semibold leading-snug text-fb-text-main hover:text-fb-blue">{product.translated_title ?? product.title}</Link>
           <p className="mt-1 text-[17px] font-semibold text-fb-blue">{formatPrice(product.price)}</p>
-          <p className="mt-2 line-clamp-3 text-[15px] leading-normal text-fb-text-main">{product.description}</p>
+          <p className="mt-2 line-clamp-3 text-[15px] leading-normal text-fb-text-main">{product.translated_description ?? product.description}</p>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 text-sm text-slate-500">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-4 w-4 text-slate-400" />
@@ -99,8 +99,8 @@ export default function FeedCard({ item, currentUserId, engagement, onDelete, on
   return (
     <article className="flex h-full flex-col rounded-lg bg-fb-card p-4 shadow-sm">
       <CardHeader icon={<Icon className="h-4 w-4" />} label={FEED_CATEGORY_LABELS[post.category]} date={post.created_at} />
-      <Link to={`/feed/${post.id}`} className="mt-3 text-[17px] font-semibold leading-snug text-fb-text-main hover:text-fb-blue">{post.title}</Link>
-      <p className="mt-2 whitespace-pre-line text-[15px] leading-normal text-fb-text-main">{post.body}</p>
+      <Link to={`/feed/${post.id}`} className="mt-3 text-[17px] font-semibold leading-snug text-fb-text-main hover:text-fb-blue">{post.translated_title ?? post.title}</Link>
+      <p className="mt-2 whitespace-pre-line text-[15px] leading-normal text-fb-text-main">{post.translated_body ?? post.body}</p>
       {post.photos.length > 0 && (
         <PostPhotos
           paths={post.photos}

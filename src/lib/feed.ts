@@ -17,13 +17,18 @@ export async function fetchAuthors(userIds: string[]): Promise<Map<string, Selle
   return authors;
 }
 
-export async function fetchFeedPosts(category: FeedCategory | null, limit = FEED_LIMIT): Promise<FeedPostWithAuthor[]> {
+export async function fetchFeedPosts(
+  category: FeedCategory | null,
+  limit = FEED_LIMIT,
+  countryCode?: string,
+): Promise<FeedPostWithAuthor[]> {
   let query = supabase
     .from('feed_posts')
-    .select('id, author_id, category, title, body, photos, portfolio_work_id, created_at')
+    .select('id, author_id, category, title, body, photos, portfolio_work_id, country_code, source_language, created_at')
     .order('created_at', { ascending: false })
     .limit(limit);
   if (category) query = query.eq('category', category);
+  if (countryCode) query = query.eq('country_code', countryCode);
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);
@@ -42,15 +47,17 @@ export async function fetchFeedPosts(category: FeedCategory | null, limit = FEED
   });
 }
 
-export async function fetchMarketProducts(limit = FEED_LIMIT): Promise<{
+export async function fetchMarketProducts(limit = FEED_LIMIT, countryCode?: string): Promise<{
   products: MarketplaceProduct[];
   sellers: Map<string, SellerSummary>;
 }> {
-  const { data, error } = await supabase
+  let query = supabase
     .from('marketplace_products')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(limit);
+  if (countryCode) query = query.eq('country_code', countryCode);
+  const { data, error } = await query;
   if (error) throw new Error(error.message);
 
   const products = (data ?? []) as MarketplaceProduct[];

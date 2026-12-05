@@ -23,6 +23,8 @@ import CompanyDetailsFields from '@/components/profile/CompanyDetailsFields';
 import ProfileVisibilityNotice from '@/components/profile/ProfileVisibilityNotice';
 import PrivacyAgreement, { PRIVACY_POLICY_VERSION } from '@/components/legal/PrivacyAgreement';
 import { parseServices, validateCompanyDetails, type CompanyDetailsValues } from '@/components/profile/company-details';
+import { countries, inferCountry } from '@/lib/country';
+import { useTranslation } from 'react-i18next';
 
 type Mode = 'signin' | 'signup' | 'reset';
 
@@ -46,6 +48,7 @@ const inputClass =
   'w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 transition-colors focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-700/15 text-sm';
 
 export default function AuthForm({ initialMode }: AuthFormProps = {}) {
+  const { i18n } = useTranslation();
   const getInitialMode = (): Mode => {
     if (initialMode) return initialMode;
     if (typeof window !== 'undefined') {
@@ -99,6 +102,7 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [county, setCounty] = useState('');
+  const countryCode = inferCountry(i18n.resolvedLanguage ?? 'ro');
   const [city, setCity] = useState('');
   const [bio, setBio] = useState('');
 
@@ -201,6 +205,8 @@ export default function AuthForm({ initialMode }: AuthFormProps = {}) {
       full_name: fullName.trim(),
       phone: phone.trim(),
       county,
+      country_code: countryCode,
+      content_language: countries[countryCode].language,
       city: city.trim() || null,
       age: !isCompany && age ? parseInt(age, 10) : null,
       profession: !isCompany ? profession.trim() : null,

@@ -17,6 +17,10 @@ export interface FeedPost {
   title: string;
   body: string;
   photos: string[];
+  country_code?: 'RO' | 'EN' | 'FR' | 'DE' | 'ES';
+  source_language?: 'ro' | 'en' | 'fr' | 'de' | 'es';
+  translated_title?: string;
+  translated_body?: string;
   portfolio_work_id: string | null;
   created_at: string;
 }
