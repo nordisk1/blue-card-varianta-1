@@ -23,6 +23,7 @@ interface ProfileRow {
 }
 
 export default function Membrii() {
+  const PAGE_SIZE = 30;
   const [membri, setMembri] = useState<Membru[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [eroare, setErare] = useState<string | null>(null);
@@ -30,15 +31,32 @@ export default function Membrii() {
   const [cautareMeserie, setCautareMeserie] = useState<string>('');
   const [filtruTip, setFiltruTip] = useState<'toți' | 'fizica' | 'firma'>('toți');
   const [filtruLocatie, setFiltruLocatie] = useState<string>('toate');
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+
+  useEffect(() => {
+    setPage(0);
+  }, [cautareMeserie, filtruTip, filtruLocatie]);
+
     useEffect(() => {
     let isMounted = true;
     async function fetchMembrii() {
       try {
         setLoading(true);
         // CORECTAT DEFINITIV: Folosește exact 'account_category'
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('user_id, account_category, full_name, phone, county, profession, slug');
+        let query = supabase
+          .from('public_profiles')
+          .select('user_id, account_category, full_name, phone, county, profession, slug', { count: 'exact' });
+
+        if (filtruTip !== 'toți') {
+          query = query.eq('account_category', filtruTip === 'firma' ? 'company' : 'individual');
+        }
+        if (filtruLocatie !== 'toate') query = query.eq('county', filtruLocatie);
+        if (cautareMeserie.trim()) query = query.ilike('profession', `%${cautareMeserie.trim()}%`);
+
+        const { data, count, error } = await query
+          .order('full_name')
+          .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
 
         if (error) throw error;
 
@@ -53,6 +71,7 @@ export default function Membrii() {
             username: item.slug || ''
           }));
           setMembri(membriMapati);
+          setTotal(count ?? membriMapati.length);
         }
       } catch (err: unknown) {
         if (isMounted) {
@@ -64,7 +83,7 @@ export default function Membrii() {
     }
     fetchMembrii();
     return () => { isMounted = false; };
-  }, []);
+  }, [cautareMeserie, filtruLocatie, filtruTip, page]);
 
   const optiuniLocatii = useMemo(() => {
     const locatiiUnice = new Set<string>();
@@ -74,14 +93,7 @@ export default function Membrii() {
     return ['toate', ...Array.from(locatiiUnice).sort()];
   }, [membri]);
 
-  const membriFiltrati = useMemo(() => {
-    return membri.filter((membru) => {
-      const corespundeTip = filtruTip === 'toți' || membru.tip === filtruTip;
-      const corespundeLocatie = filtruLocatie === 'toate' || membru.locatie.toLowerCase() === filtruLocatie.toLowerCase();
-      const corespundeMeserie = membru.meserie.toLowerCase().includes(cautareMeserie.toLowerCase());
-      return corespundeTip && corespundeLocatie && corespundeMeserie;
-    });
-  }, [membri, cautareMeserie, filtruTip, filtruLocatie]);
+  const membriFiltrati = membri;
   return (
     <div className="bg-slate-50 min-h-[80vh]">
       <Helmet><title>Membri Certificați | Blue Card</title></Helmet>
@@ -138,6 +150,27 @@ export default function Membrii() {
         ) : (
           <div className="text-center py-16 bg-white rounded-2xl border border-dashed text-slate-400 text-sm">Nu am găsit membri conform filtrelor selectate.</div>
         )}
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setPage((value) => Math.max(0, value - 1))}
+            disabled={page === 0 || loading}
+            className="rounded-md bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm disabled:opacity-50"
+          >
+            Înapoi
+          </button>
+          <span className="text-sm text-slate-600">
+            Pagina {page + 1} din {Math.max(1, Math.ceil(total / PAGE_SIZE))}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((value) => value + 1)}
+            disabled={(page + 1) * PAGE_SIZE >= total || loading}
+            className="rounded-md bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm disabled:opacity-50"
+          >
+            Următoarea
+          </button>
+        </div>
       </div>
     </div>
   );

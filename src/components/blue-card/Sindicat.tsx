@@ -95,12 +95,11 @@ export default function SindicatPage() {
 
     try {
       const { error: insertError } = await supabase
-        .from('ethics_cases')
-        .insert({
-          defendant_name: defendant.trim(),
-          initiator_name: initiatorName.trim(),
-          motive_text: motive.trim(),
-          proposed_sanction: sanction.trim(),
+        .rpc('create_ethics_case', {
+          p_defendant_name: defendant.trim(),
+          p_initiator_name: initiatorName.trim(),
+          p_motive_text: motive.trim(),
+          p_proposed_sanction: sanction.trim(),
         });
 
       if (insertError) throw insertError;
@@ -122,9 +121,10 @@ export default function SindicatPage() {
     if (!defenseInput.trim()) return;
     try {
       const { error: updateError } = await supabase
-        .from('ethics_cases')
-        .update({ defense_text: defenseInput.trim() })
-        .eq('id', caseId);
+        .rpc('add_ethics_defense', {
+          p_case_id: caseId,
+          p_defense_text: defenseInput.trim(),
+        });
 
       if (updateError) throw updateError;
       setDefenseInput('');
@@ -137,24 +137,9 @@ export default function SindicatPage() {
     if (!user) return;
     try {
       const { error: voteError } = await supabase
-        .from('ethics_votes')
-        .insert({ user_id: user.id, case_id: caseId, vote_type: type });
+        .rpc('cast_ethics_vote', { p_case_id: caseId, p_vote_type: type });
 
       if (voteError) throw voteError;
-
-      const currentCase = cases.find(c => c.id === caseId);
-      if (!currentCase) return;
-
-      const updateData = type === 'DA' 
-        ? { votes_yes: currentCase.votes_yes + 1 } 
-        : { votes_no: currentCase.votes_no + 1 };
-
-      const { error: updateError } = await supabase
-        .from('ethics_cases')
-        .update(updateData)
-        .eq('id', caseId);
-
-      if (updateError) throw updateError;
       void fetchCases();
     } catch {
       alert('Ai votat deja în cadrul acestei sesizări.');

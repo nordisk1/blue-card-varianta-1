@@ -76,7 +76,7 @@ export async function fetchSellerReviews(sellerId: string): Promise<MemberReview
     const names = new Map<string, string>();
     if (reviewerIds.length > 0) {
       const { data: profiles } = await supabase
-        .from('profiles')
+        .from('public_profiles')
         .select('user_id, full_name')
         .in('user_id', reviewerIds);
       for (const p of profiles ?? []) names.set(p.user_id, p.full_name);

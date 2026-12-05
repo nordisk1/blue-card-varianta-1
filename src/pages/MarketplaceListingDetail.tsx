@@ -22,7 +22,7 @@ export default function MarketplaceListingDetail() {
       if (cancelled) return;
       if (!data) { setLoading(false); return; }
       setProduct(data as MarketplaceProduct);
-      const { data: profile } = await supabase.from('profiles').select('user_id, full_name, slug, company_type, blue_card_active').eq('user_id', data.seller_id).maybeSingle();
+      const { data: profile } = await supabase.from('public_profiles').select('user_id, full_name, slug, company_type, blue_card_active').eq('user_id', data.seller_id).maybeSingle();
       if (!cancelled) { setSeller(profile as SellerSummary | null); setLoading(false); }
     }
     void load();

@@ -7,7 +7,7 @@ import ProductCard from '@/components/marketplace/ProductCard';
 import CreateProductModal from '@/components/marketplace/CreateProductModal';
 import MarketplaceFilterBar from '@/components/marketplace/MarketplaceFilterBar';
 import DemoMarketplaceShowcase from '@/components/marketplace/DemoMarketplaceShowcase';
-import { EMPTY_FILTERS, filterProducts, listCities, type MarketplaceFilters } from '@/lib/marketplace-filters';
+import { EMPTY_FILTERS, listCities, parsePriceInput, type MarketplaceFilters } from '@/lib/marketplace-filters';
 import BrandLogo from '@/components/layout/BrandLogo';
 import { requestAccount } from '@/lib/auth-required';
 
@@ -20,7 +20,9 @@ export default function MarketplacePage() {
   const [loadError, setLoadError] = useState('');
   const [creating, setCreating] = useState(false);
   const [filters, setFilters] = useState<MarketplaceFilters>(EMPTY_FILTERS);
-  const filteredProducts = useMemo(() => filterProducts(products, filters), [products, filters]);
+  const [page, setPage] = useState(0);
+  const [total, setTotal] = useState(0);
+  const PAGE_SIZE = 30;
   const cities = useMemo(() => listCities(products), [products]);
 
   const loadProducts = useCallback(async () => {
@@ -28,10 +30,18 @@ export default function MarketplacePage() {
     setLoadError('');
 
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('marketplace_products')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('*', { count: 'exact' });
+      const minPrice = parsePriceInput(filters.minPrice);
+      const maxPrice = parsePriceInput(filters.maxPrice);
+      if (minPrice !== null) query = query.gte('price', minPrice);
+      if (maxPrice !== null) query = query.lte('price', maxPrice);
+      if (filters.city) query = query.eq('city', filters.city);
+      if (filters.category) query = query.eq('category', filters.category);
+      const { data, count, error } = await query
+        .order('created_at', { ascending: false })
+        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
 
       if (error || !data) {
         setLoadError('Anunțurile nu au putut fi încărcate. Verifică conexiunea Supabase.');
@@ -43,24 +53,29 @@ export default function MarketplacePage() {
       const sellerMap: Record<string, SellerSummary> = {};
       if (sellerIds.length > 0) {
         const { data: sellerData } = await supabase
-          .from('profiles')
+          .from('public_profiles')
           .select('user_id, full_name, slug')
           .in('user_id', sellerIds);
         for (const s of sellerData ?? []) sellerMap[s.user_id] = s as SellerSummary;
       }
 
       setProducts(data as MarketplaceProduct[]);
+      setTotal(count ?? 0);
       setSellers(sellerMap);
     } catch {
       setLoadError('Nu s-a putut stabili conexiunea cu Supabase.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [filters, page]);
 
   useEffect(() => {
     void loadProducts();
   }, [loadProducts]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [filters]);
 
   useEffect(() => {
     if (access === 'allowed' && new URLSearchParams(window.location.search).get('create') === '1') {
@@ -181,23 +196,23 @@ export default function MarketplacePage() {
             </div>
           )}
 
-          {!loading && !loadError && products.length === 0 && (
+          {!loading && !loadError && products.length === 0 && total === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
               <Store className="mx-auto h-10 w-10 text-slate-300" />
               <p className="mt-3 text-sm text-slate-600">Nu există încă anunțuri publicate.</p>
             </div>
           )}
 
-          {!loading && !loadError && products.length > 0 && (
+          {!loading && !loadError && (products.length > 0 || filters !== EMPTY_FILTERS) && (
             <div className="space-y-8">
               <MarketplaceFilterBar
                 filters={filters}
                 cities={cities}
-                resultCount={filteredProducts.length}
-                totalCount={products.length}
+                resultCount={total}
+                totalCount={total}
                 onChange={setFilters}
               />
-              {filteredProducts.length === 0 ? (
+              {products.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
                   <p className="text-sm text-slate-600">Niciun anunț nu corespunde filtrelor selectate.</p>
                   <button
@@ -210,7 +225,7 @@ export default function MarketplacePage() {
                 </div>
               ) : (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {filteredProducts.map((product) => (
+                  {products.map((product) => (
                     <ProductCard
                       key={product.id}
                       product={product}
@@ -219,6 +234,27 @@ export default function MarketplacePage() {
                   ))}
                 </div>
               )}
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPage((value) => Math.max(0, value - 1))}
+                  disabled={page === 0 || loading}
+                  className="rounded-md bg-fb-button-secondary px-4 py-2 font-semibold text-fb-text-main disabled:opacity-50"
+                >
+                  Înapoi
+                </button>
+                <span className="text-sm text-fb-text-sec">
+                  Pagina {page + 1} din {Math.max(1, Math.ceil(total / PAGE_SIZE))}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPage((value) => value + 1)}
+                  disabled={(page + 1) * PAGE_SIZE >= total || loading}
+                  className="rounded-md bg-fb-button-secondary px-4 py-2 font-semibold text-fb-text-main disabled:opacity-50"
+                >
+                  Următoarea
+                </button>
+              </div>
             </div>
           )}
         </div>

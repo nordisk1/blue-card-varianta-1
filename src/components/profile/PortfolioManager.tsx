@@ -50,10 +50,15 @@ export default function PortfolioManager() {
       photos = photoData ?? [];
     }
 
+    const photosByWork = new Map<string, typeof photos>();
+    for (const photo of photos) {
+      const group = photosByWork.get(photo.work_id) ?? [];
+      group.push(photo);
+      photosByWork.set(photo.work_id, group);
+    }
     const worksWithPhotos: PortfolioWorkWithPhotos[] = data.map((work) => ({
       ...work,
-      photos: photos
-        .filter((p) => p.work_id === work.id)
+      photos: (photosByWork.get(work.id) ?? [])
         .map((p) => ({
           id: p.id,
           work_id: p.work_id,

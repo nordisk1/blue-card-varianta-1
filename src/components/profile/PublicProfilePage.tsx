@@ -31,7 +31,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
 
     async function load() {
       const { data: profileData, error: profileError } = await supabase
-        .from('profiles')
+        .from('public_profiles')
         .select('*')
         .eq('slug', slug)
         .maybeSingle();
@@ -64,9 +64,15 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
         photos = photoData ?? [];
       }
 
+      const photosByWork = new Map<string, typeof photos>();
+      for (const photo of photos) {
+        const group = photosByWork.get(photo.work_id) ?? [];
+        group.push(photo);
+        photosByWork.set(photo.work_id, group);
+      }
       const worksWithPhotos: PortfolioWorkWithPhotos[] = (worksData ?? []).map((work) => ({
         ...work,
-        photos: photos.filter((ph) => ph.work_id === work.id),
+        photos: photosByWork.get(work.id) ?? [],
       }));
 
       setWorks(worksWithPhotos);

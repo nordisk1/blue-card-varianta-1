@@ -66,7 +66,7 @@ export default function HeroSection() {
 
     const loadRecommendations = async () => {
       let query = supabase
-        .from('profiles')
+        .from('public_profiles')
         .select('user_id, full_name, profession, avatar_url, slug, account_category')
         .eq('profile_completed', true)
         .eq('account_status', 'active')

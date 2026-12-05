@@ -37,7 +37,7 @@ async function fetchProfiles(userIds: string[]) {
   if (uniqueIds.length === 0) return new Map<string, CommunityProfile>();
 
   const { data, error } = await supabase
-    .from('profiles')
+    .from('public_profiles')
     .select('user_id, full_name, slug')
     .in('user_id', uniqueIds);
 

@@ -9,7 +9,7 @@ export async function fetchAuthors(userIds: string[]): Promise<Map<string, Selle
   const authors = new Map<string, SellerSummary>();
   if (userIds.length === 0) return authors;
   const { data, error } = await supabase
-    .from('profiles')
+    .from('public_profiles')
     .select('user_id, full_name, slug, company_type, blue_card_active')
     .in('user_id', userIds);
   if (error) throw new Error(error.message);

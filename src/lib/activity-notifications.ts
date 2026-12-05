@@ -57,7 +57,7 @@ export async function fetchPublicActivity(currentUserId: string | null) {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const [members, questions, posts, listings, articles] = await Promise.all([
     supabase
-      .from('profiles')
+      .from('public_profiles')
       .select('user_id, full_name, slug, blue_card_since, created_at')
       .eq('blue_card_active', true)
       .not('slug', 'is', null)
