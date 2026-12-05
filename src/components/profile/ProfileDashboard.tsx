@@ -25,6 +25,16 @@ export default function ProfileDashboard({ profile, onEditProfile }: ProfileDash
   const marketplace = useMarketplaceAccess();
   const { signOut } = useAuth();
 
+  const openPublicProfile = () => {
+    if (profile.slug) window.location.assign(`/profil/${profile.slug}`);
+  };
+
+  const handleProfileCardClick = (event: React.MouseEvent<HTMLElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('a, button, input, select, textarea, label')) return;
+    openPublicProfile();
+  };
+
   const deleteAccount = async () => {
     if (!window.confirm(
       'Ștergi definitiv contul și profilul? Abonamentele active trebuie oprite contactând firma, iar ștergerea este disponibilă după expirarea perioadei plătite. Facturile se păstrează 5 ani.',
@@ -81,7 +91,28 @@ export default function ProfileDashboard({ profile, onEditProfile }: ProfileDash
   return (
     <div className="space-y-8">
       {/* Profile summary card */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <section
+        className={`rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition sm:p-8 ${
+          profile.slug
+            ? 'cursor-pointer hover:border-brand-200 hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-700/15'
+            : ''
+        }`}
+        onClick={profile.slug ? handleProfileCardClick : undefined}
+        onKeyDown={
+          profile.slug
+            ? (event) => {
+                if (event.target !== event.currentTarget) return;
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  openPublicProfile();
+                }
+              }
+            : undefined
+        }
+        role={profile.slug ? 'link' : undefined}
+        tabIndex={profile.slug ? 0 : undefined}
+        aria-label={profile.slug ? `Deschide profilul public ${profile.full_name}` : undefined}
+      >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-wrap items-start gap-5">
             <div className="flex w-48 shrink-0 flex-col items-center gap-2">
