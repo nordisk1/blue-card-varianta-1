@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useTranslation } from 'react-i18next';
 
 interface Recipient {
   user_id: string;
@@ -31,6 +32,7 @@ interface DeliveryResult {
 }
 
 export default function MeetingInvitationsCard() {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [accountCategory, setAccountCategory] = useState('all');
   const [blueCard, setBlueCard] = useState('all');
@@ -309,7 +311,7 @@ export default function MeetingInvitationsCard() {
         className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-fb-blue px-5 py-3 text-[15px] font-bold text-white transition hover:bg-[#166FE5] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
-        {sending ? 'Se trimit invitațiile...' : 'Trimite Invitații'}
+        {sending ? 'Se trimit invitațiile...' : t('actions.sendInvitation')}
       </button>
     </section>
   );

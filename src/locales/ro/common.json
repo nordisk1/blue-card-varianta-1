@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "home": "Acasă",
+    "answers": "Răspunsuri",
+    "back": "Înapoi",
+    "send": "Trimite",
+    "language": "Limba",
+    "openMenu": "Deschide meniul",
+    "closeMenu": "Închide meniul",
+    "homeLabel": "Blue Card - Acasă"
+  },
+  "actions": {
+    "sendInvitation": "Trimite Invitații",
+    "searchMembers": "Caută Membri",
+    "marketplace": "Marketplace",
+    "createAccount": "Cont Nou",
+    "myAccount": "Contul meu"
+  }
+}

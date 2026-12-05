@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "answers": "Respuestas",
+    "back": "Volver",
+    "send": "Enviar",
+    "language": "Idioma",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "homeLabel": "Blue Card - Inicio"
+  },
+  "actions": {
+    "sendInvitation": "Enviar invitaciones",
+    "searchMembers": "Buscar miembros",
+    "marketplace": "Marketplace",
+    "createAccount": "Cuenta nueva",
+    "myAccount": "Mi cuenta"
+  }
+}

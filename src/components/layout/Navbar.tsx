@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Menu,
   X,
@@ -24,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/use-auth';
 import ActivityBell from '@/components/common/ActivityBell';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher';
 
 type SingleNavItem = {
   type: 'single';
@@ -147,6 +149,7 @@ const dropdownLinks = [
 ];
 
 export default function Navbar() {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -217,7 +220,7 @@ export default function Navbar() {
             <Link
               to="/"
               className="group flex items-center gap-2"
-              aria-label="Blue Card - Acasă"
+              aria-label={t('nav.homeLabel')}
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-sm font-black text-amber-400 shadow-md transition-transform group-hover:scale-105">
                 BC
@@ -352,6 +355,7 @@ export default function Navbar() {
           {/* CONT + MENIU MOBIL */}
           <div className="flex shrink-0 items-center gap-2">
             <ActivityBell />
+            <LanguageSwitcher />
             <Link
               to={authTarget}
               className="hidden items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-[10px] font-black uppercase tracking-wider text-white shadow-md transition hover:bg-blue-700 lg:inline-flex"
@@ -361,12 +365,12 @@ export default function Navbar() {
               ) : (
                 <UserPlus className="h-4 w-4" />
               )}
-              {authLabel}
+              {user ? t('actions.myAccount') : t('actions.createAccount')}
             </Link>
 
             <button
               type="button"
-              aria-label={isOpen ? 'Închide meniul' : 'Deschide meniul'}
+              aria-label={t(isOpen ? 'nav.closeMenu' : 'nav.openMenu')}
               aria-expanded={isOpen}
               onClick={() => setIsOpen((value) => !value)}
               className="inline-flex h-11 min-w-11 items-center justify-center rounded-xl border border-slate-300 text-slate-700 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 xl:hidden"
@@ -391,7 +395,7 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-3 text-xs font-black text-white shadow-sm transition hover:bg-blue-700"
             >
               <Search className="h-4 w-4" />
-              Caută Membri
+              {t('actions.searchMembers')}
             </Link>
 
             <Link
@@ -400,7 +404,7 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 rounded-xl bg-slate-950 px-3 py-3 text-xs font-black text-white shadow-sm transition hover:bg-slate-800"
             >
               <ShoppingBag className="h-4 w-4 text-amber-400" />
-              Marketplace
+              {t('actions.marketplace')}
             </Link>
           </div>
 

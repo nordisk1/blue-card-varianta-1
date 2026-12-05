@@ -7,6 +7,7 @@ import SitePreferences from '@/components/common/SitePreferences';
 import AuthRequiredModal from '@/components/auth/AuthRequiredModal';
 import PrivacyGate from '@/components/legal/PrivacyGate';
 import './index.css';
+import './i18n';
 
 // Root rendering with Helmet, Auth and Site Preferences
 createRoot(document.getElementById('root')!).render(
