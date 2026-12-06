@@ -11,8 +11,23 @@ const Analytics = lazy(async () => {
   return { default: module.Analytics };
 });
 
-const COOKIE_CONSENT_KEY = 'bluecard.cookie-consent.v1';
+const COOKIE_CONSENT_KEY = 'bluecard.cookie-consent.v2';
 const SHORTCUT_PREFERENCE_KEY = 'bluecard.shortcut-preference.v1';
+
+function loadGoogleTagManager() {
+  if (document.getElementById('bluecard-google-tag-manager')) return;
+
+  const tagWindow = window as Window & { dataLayer?: Record<string, unknown>[] };
+  tagWindow.dataLayer = tagWindow.dataLayer || [];
+  tagWindow.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+  const script = document.createElement('script');
+  script.id = 'bluecard-google-tag-manager';
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KJLZP3XC';
+  script.onerror = () => console.error('Google Tag Manager nu a putut fi încărcat.');
+  document.head.appendChild(script);
+}
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -33,6 +48,7 @@ export default function SitePreferences() {
   const [ready, setReady] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
   const [analyticsConsent, setAnalyticsConsent] = useState(false);
+  const [savedAnalyticsConsent, setSavedAnalyticsConsent] = useState(false);
   const [shortcutEnabled, setShortcutEnabled] = useState(false);
   const [activityNotifications, setActivityNotifications] = useState(false);
   const [installHelp, setInstallHelp] = useState(false);
@@ -45,6 +61,7 @@ export default function SitePreferences() {
       const shortcutPreference = localStorage.getItem(SHORTCUT_PREFERENCE_KEY);
       const activityPreference = localStorage.getItem(ACTIVITY_NOTIFICATIONS_KEY);
       setAnalyticsConsent(cookieConsent === 'accepted');
+      setSavedAnalyticsConsent(cookieConsent === 'accepted');
       setShortcutEnabled(shortcutPreference === 'enabled');
       setActivityNotifications(activityPreference === 'enabled');
       setShowPreferences(cookieConsent === null || shortcutPreference === null);
@@ -73,6 +90,10 @@ export default function SitePreferences() {
     };
   }, []);
 
+  useEffect(() => {
+    if (ready && savedAnalyticsConsent) loadGoogleTagManager();
+  }, [ready, savedAnalyticsConsent]);
+
   const requestInstall = async (prompt: InstallPromptEvent) => {
     setInstallPrompt(null);
     await prompt.prompt();
@@ -96,6 +117,11 @@ export default function SitePreferences() {
     }
 
     setStorageError('');
+    if (savedAnalyticsConsent && !analyticsConsent) {
+      window.location.reload();
+      return;
+    }
+    setSavedAnalyticsConsent(analyticsConsent);
     if (
       activityNotifications &&
       'Notification' in window &&
@@ -119,7 +145,7 @@ export default function SitePreferences() {
 
   return (
     <>
-      {ready && analyticsConsent && (
+      {ready && savedAnalyticsConsent && (
         <Suspense fallback={null}>
           <Analytics />
         </Suspense>
@@ -164,8 +190,8 @@ export default function SitePreferences() {
                 <span>
                   <span className="block font-semibold text-slate-900">Accept cookie-urile opționale de analiză</span>
                   <span className="mt-1 block text-sm leading-5 text-slate-600">
-                    Acestea ne ajută să înțelegem utilizarea site-ului. Analiza Vercel este activată numai dacă bifezi
-                    această opțiune.
+                    Acestea ne ajută să înțelegem utilizarea site-ului. Vercel Analytics și Google Tag Manager
+                    sunt activate numai după salvarea acestei opțiuni.
                   </span>
                 </span>
               </label>

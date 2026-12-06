@@ -258,8 +258,8 @@ const sections: TermsSection[] = [
           oprească lucrul și să consulte persoanele competente atunci când situația concretă o cere.
         </p>
         <p>
-          La prima accesare, poți alege dacă accepți analiza opțională a utilizării site-ului. Componenta Vercel
-          Analytics este încărcată numai după acordul exprimat prin bifarea opțiunii dedicate. Preferința poate fi
+          Poți alege dacă accepți analiza opțională a utilizării site-ului. Vercel Analytics și Google Tag Manager
+          sunt încărcate numai după salvarea acordului exprimat prin opțiunea dedicată. Preferința poate fi
           modificată oricând din butonul „Preferințe” afișat pe site.
         </p>
         <p>

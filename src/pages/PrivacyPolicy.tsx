@@ -86,7 +86,7 @@ export default function PrivacyPolicy() {
               (art. 6 alin. (1) lit. f GDPR).
             </li>
             <li>
-              Analiză opțională prin Vercel Analytics — numai după activarea ei în
+              Analiză opțională prin Vercel Analytics și Google Tag Manager — numai după activarea ei în
               „Preferințe”, pe baza consimțământului tău (art. 6 alin. (1) lit. a GDPR).
               Îți poți schimba opțiunea ulterior din același meniu.
             </li>
