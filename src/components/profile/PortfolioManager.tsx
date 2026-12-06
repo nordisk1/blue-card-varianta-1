@@ -340,8 +340,6 @@ function WorkForm({ userId, existing, onClose, onSaved }: WorkFormProps) {
     setSubmitting(true);
     setError('');
 
-    const position = existing?.position ?? Date.now();
-
     let workId = existing?.id;
     if (existing) {
       const { error: updateError } = await supabase
@@ -367,7 +365,6 @@ function WorkForm({ userId, existing, onClose, onSaved }: WorkFormProps) {
           work_type: workType,
           address: address.trim() || null,
           description: description.trim() || null,
-          position,
         })
         .select('id')
         .single();

@@ -18,26 +18,12 @@ export default function TestEmailCard() {
     setStatus('sending');
     setMessage('');
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) throw new Error('no_session');
-
-      const headers = new Headers();
-      headers.set('Content-Type', 'application/json');
-      headers.set('Authorization', 'Bearer ' + token);
-      headers.set(
-        'apikey',
-        import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || '',
-      );
-
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/send-test-email`, {
-        method: 'POST',
-        headers,
+      const { data: result, error } = await supabase.functions.invoke<SendResult>('send-test-email', {
+        body: {},
       });
-      const result: SendResult | null = await response.json().catch(() => null);
-      if (!response.ok || !result?.ok) {
+      if (error || !result?.ok) {
         setStatus('error');
-        setMessage(result?.error ?? 'Emailul de test nu a putut fi trimis.');
+        setMessage(result?.error ?? error?.message ?? 'Emailul de test nu a putut fi trimis.');
         return;
       }
       setStatus('success');

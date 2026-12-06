@@ -283,40 +283,6 @@ export default function AccountPage() {
             onCancel={() => setShowChangePassword(false)}
           />
         </div>
-      ) : profile?.account_category === 'company' && profile.account_status !== 'active' ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
-            <AlertCircle className="h-6 w-6 text-amber-700" />
-          </div>
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
-            {profile.account_status === 'pending_payment'
-              ? 'Activează contul firmei'
-              : profile.account_status === 'past_due'
-                ? 'Plata abonamentului nu a fost confirmată'
-                : 'Abonamentul firmei nu este activ'}
-          </h1>
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-slate-700">
-            Contul firmei devine activ după confirmarea plății abonamentului lunar de 5 lei prin Stripe.
-            {new URLSearchParams(window.location.search).get('payment') === 'success'
-              ? ' Plata a fost trimisă spre confirmare; actualizează starea în câteva momente.'
-              : ' Profilul nu va fi public până la activare.'}
-          </p>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <a
-              href="/solicita?plan=company"
-              className="inline-flex items-center justify-center rounded-full bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-800"
-            >
-              Continuă la plata de 5 lei/lună
-            </a>
-            <button
-              type="button"
-              onClick={() => void refreshProfile()}
-              className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 hover:border-brand-700 hover:text-brand-700"
-            >
-              Verifică activarea
-            </button>
-          </div>
-        </div>
       ) : isCreatingProfile ? (
         <ProfileForm
           existing={profile}

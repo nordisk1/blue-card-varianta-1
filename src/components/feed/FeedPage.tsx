@@ -69,11 +69,7 @@ export default function FeedPage() {
       ? (requested as FeedFilter)
       : 'all';
   });
-  const publishCategory =
-    filter === 'company' || filter === 'job' || filter === 'course' || filter === 'completed_work'
-      ? filter
-      : null;
-  const access = usePublishAccess(publishCategory);
+  const access = usePublishAccess();
   const [creating, setCreating] = useState(false);
   const [creatingMarketListing, setCreatingMarketListing] = useState(false);
   const [discussion, setDiscussion] = useState<{ target: CommentTarget; title: string } | null>(null);
