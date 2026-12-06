@@ -20,25 +20,51 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
   const [works, setWorks] = useState<PortfolioWorkWithPhotos[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [editing, setEditing] = useState(false);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { search } = useLocation();
   const readOnlyPreview =
     new URLSearchParams(search).get('preview') === '1';
 
   useEffect(() => {
+    if (authLoading) return;
     let cancelled = false;
 
     async function load() {
+      setLoading(true);
+      setNotFound(false);
+      setLoadError('');
+      setProfile(null);
+      setIsSuperAdmin(false);
+
+      let admin = false;
+      if (!readOnlyPreview && user?.email?.toLowerCase() === 'nordiskgrup@gmail.com') {
+        const { data, error } = await supabase.rpc('is_full_admin');
+        if (cancelled) return;
+        if (error) {
+          setLoadError('Accesul administratorului nu a putut fi verificat. Reîncarcă pagina.');
+          setLoading(false);
+          return;
+        }
+        admin = data === true;
+      }
+
       const { data: profileData, error: profileError } = await supabase
-        .from('public_profiles')
+        .from(admin ? 'profiles' : 'public_profiles')
         .select('*')
         .eq('slug', slug)
         .maybeSingle();
 
       if (cancelled) return;
 
-      if (profileError || !profileData) {
+      if (profileError) {
+        setLoadError('Profilul nu a putut fi încărcat. Reîncarcă pagina.');
+        setLoading(false);
+        return;
+      }
+      if (!profileData) {
         setNotFound(true);
         setLoading(false);
         return;
@@ -46,6 +72,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
 
       const p = profileData as Profile;
       setProfile(p);
+      setIsSuperAdmin(admin);
 
       const { data: worksData } = await supabase
         .from('portfolio_works')
@@ -83,7 +110,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, authLoading, user?.id, user?.email, readOnlyPreview]);
 
   // SEO: update document title and meta tags
   useEffect(() => {
@@ -171,12 +198,12 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
     );
   }
 
-  if (notFound || !profile) {
+  if (notFound || loadError || !profile) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-fb-bg px-5 text-center">
         <AlertCircle className="h-12 w-12 text-slate-300" />
-        <h1 className="mt-4 text-xl font-bold text-slate-900">Profilul nu a fost găsit</h1>
-        <p className="mt-2 text-sm text-slate-600">Este posibil ca profilul să nu mai existe.</p>
+        <h1 className="mt-4 text-xl font-bold text-slate-900">{loadError ? 'Profilul nu a putut fi încărcat' : 'Profilul nu a fost găsit'}</h1>
+        <p className="mt-2 text-sm text-slate-600">{loadError || 'Este posibil ca profilul să nu mai existe.'}</p>
         <a
           href="/"
           className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
@@ -190,10 +217,6 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
 
   const isCompany = profile.account_category === 'company';
   const isOwner = !readOnlyPreview && user?.id === profile.user_id;
-  const isSuperAdmin =
-    !readOnlyPreview &&
-    user?.email?.toLowerCase() === 'nordiskgrup@gmail.com';
-
   const handleAvatarChange = (avatarUrl: string) => {
     setProfile((prev) => (prev ? { ...prev, avatar_url: avatarUrl } : prev));
   };
@@ -321,7 +344,7 @@ export default function PublicProfilePage({ slug }: { slug: string }) {
           />
         )}
 
-        {profile.blue_card_active && (isOwner || isSuperAdmin) && (
+        {(isSuperAdmin || (profile.blue_card_active && isOwner)) && (
           <div className="mt-8">
             <ProfileCardPanel profile={profile} canPrint={isSuperAdmin} />
           </div>

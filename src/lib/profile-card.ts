@@ -68,6 +68,7 @@ const fitText = (
 };
 
 export function profileCardUrl(profile: Pick<Profile, 'slug'>) {
+  if (!profile.slug) throw new Error('Profilul nu are un link public pentru codul QR.');
   return `https://www.bluecard.ro/profil/${profile.slug}`;
 }
 
@@ -163,29 +164,27 @@ export async function renderProfileCardFront(profile: Profile) {
   context.fillStyle = '#e2e8f0';
   context.fill();
   if (profile.avatar_url) {
+    let avatar: HTMLImageElement;
     try {
-      const avatar = await loadImage(profile.avatar_url);
-      context.save();
-      roundedRect(context, avatarX, avatarY, avatarSize, avatarSize, 30);
-      context.clip();
-      drawCoverImage(context, avatar, avatarX, avatarY, avatarSize, avatarSize);
-      context.restore();
+      avatar = await loadImage(profile.avatar_url);
     } catch {
-      context.fillStyle = '#2563eb';
-      context.font = '900 72px Arial';
-      context.textAlign = 'center';
-      context.fillText(
-        profile.full_name
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part[0])
-          .join('')
-          .toUpperCase(),
-        avatarX + avatarSize / 2,
-        avatarY + 148,
-      );
-      context.textAlign = 'left';
+      throw new Error('Fotografia de profil nu a putut fi încărcată pentru card.');
     }
+    context.save();
+    roundedRect(context, avatarX, avatarY, avatarSize, avatarSize, 30);
+    context.clip();
+    drawCoverImage(context, avatar, avatarX, avatarY, avatarSize, avatarSize);
+    context.restore();
+  } else {
+    context.fillStyle = '#2563eb';
+    context.font = '900 72px Arial';
+    context.textAlign = 'center';
+    context.fillText(
+      profile.full_name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase(),
+      avatarX + avatarSize / 2,
+      avatarY + 148,
+    );
+    context.textAlign = 'left';
   }
 
   const qr = await QRCode.toDataURL(profileCardUrl(profile), {
@@ -286,26 +285,31 @@ export function downloadCanvas(canvas: HTMLCanvasElement, filename: string) {
 }
 
 export async function printProfileCards(profile: Profile) {
-  const [front, back] = await Promise.all([
-    renderProfileCardFront(profile),
-    renderProfileCardBack(profile),
-  ]);
   const popup = window.open('', '_blank', 'width=1000,height=700');
   if (!popup) throw new Error('Permite fereastra de printare pentru a continua.');
-  popup.document.write(`
-    <html><head><title>Blue Card — ${profile.full_name}</title>
+  try {
+    const [front, back] = await Promise.all([
+      renderProfileCardFront(profile),
+      renderProfileCardBack(profile),
+    ]);
+    popup.document.write(`
+    <html><head><title>Blue Card</title>
     <style>
       @page { size: 85.6mm 53.98mm; margin: 0; }
-      body { margin: 0; display: grid; gap: 8mm; background: #e5e7eb; }
-      img { display: block; width: 85.6mm; height: 53.98mm; object-fit: cover; break-after: page; }
+      body { margin: 0; }
+      img { display: block; width: 85.6mm; height: 53.98mm; object-fit: cover; }
+      img:first-child { break-after: page; }
     </style></head><body>
       <img src="${front.toDataURL('image/png')}" alt="Față card">
       <img src="${back.toDataURL('image/png')}" alt="Verso card">
     </body></html>
   `);
-  popup.document.close();
-  popup.onload = () => {
+    popup.document.close();
+    await Promise.all(Array.from(popup.document.images, (image) => image.decode()));
     popup.focus();
     popup.print();
-  };
+  } catch (error) {
+    popup.close();
+    throw error;
+  }
 }

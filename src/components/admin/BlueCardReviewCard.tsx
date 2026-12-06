@@ -26,6 +26,7 @@ interface MemberInfo {
   email: string | null;
   phone: string;
   account_category: 'individual' | 'company';
+  slug: string | null;
 }
 
 interface PhysicalOrder {
@@ -73,7 +74,7 @@ export default function BlueCardReviewCard() {
     if (userIds.length > 0) {
       const { data: profiles, error: profileError } = await supabase
         .from('profiles')
-        .select('user_id, full_name, phone, account_category')
+        .select('user_id, full_name, phone, account_category, slug')
         .in('user_id', userIds);
       if (profileError) {
         setError('Datele de contact ale solicitanților nu au putut fi încărcate.');
@@ -87,6 +88,7 @@ export default function BlueCardReviewCard() {
           phone: profile.phone,
           email: null,
           account_category: profile.account_category,
+          slug: profile.slug,
         },
       ]));
     }
@@ -357,6 +359,11 @@ export default function BlueCardReviewCard() {
                 <div className="text-sm">
                   <p className="font-semibold text-slate-900">{members[order.user_id]?.full_name ?? 'Membru'} · {order.order_type === 'initial' ? 'Card inițial' : 'Înlocuire'}</p>
                   <p className="mt-1 text-slate-600">{order.delivery_address}</p>
+                  {members[order.user_id]?.slug && (
+                    <a href={`/bluecard/${members[order.user_id].slug}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-brand-700 hover:underline">
+                      Deschide profilul și cardul pentru print
+                    </a>
+                  )}
                   {order.lost_card_declared && <p className="mt-1 text-xs text-amber-800">Pierderea cardului a fost declarată.</p>}
                 </div>
                 {order.status === 'paid' ? (
