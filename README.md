@@ -54,7 +54,7 @@ Platformă web pentru profesioniștii și firmele din construcții. Aplicația c
 ### Conținut și afiliere
 
 - Revistă cu articole, reportaje, știri, tehnologie și advertoriale
-- Flux de aprobare editorial
+- Flux de aprobare editorial în panoul de administrare, secțiunea „Revistă”: administratorul verifică, aprobă sau returnează materialele cu sugestii; autorul le poate corecta și retrimite
 - Cod de afiliere, atribuire și puncte
 - Chestionare profesionale
 - Pagini legale și sitemap
@@ -124,6 +124,8 @@ npm run preview    # previzualizare locală a buildului
 ## Supabase
 
 Structura bazei de date se află în `supabase/migrations/`.
+
+Aplică migrațiile Supabase în ordine pentru a activa și actualiza fluxul de aprobare al revistei.
 
 Migrațiile definesc, printre altele:
 

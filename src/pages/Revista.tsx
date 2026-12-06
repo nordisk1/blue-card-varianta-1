@@ -1,10 +1,7 @@
 import {
   AlertCircle,
   Building2,
-  Check,
-  CheckCircle2,
   Clock,
-  FileWarning,
   HardHat,
   Loader2,
   Megaphone,
@@ -14,14 +11,13 @@ import {
   PlusCircle,
   Radio,
   Search,
-  ShieldCheck,
   Trash2,
   Wrench,
-  XCircle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import ArticleCard from '@/components/magazine/ArticleCard';
+import MagazineReviewCard from '@/components/admin/MagazineReviewCard';
 import ReporterPublishModal from '@/components/magazine/ReporterPublishModal';
 import { initialMagazineArticles } from '@/data/demoMagazineArticles';
 import { counties } from '@/data/counties';
@@ -57,10 +53,8 @@ export default function Revista() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [myArticles, setMyArticles] = useState<MagazineArticle[]>([]);
   const [loadingMy, setLoadingMy] = useState(false);
-  const [pendingReview, setPendingReview] = useState<MagazineArticle[]>([]);
-  const [loadingReview, setLoadingReview] = useState(false);
-  const [reviewNotesDraft, setReviewNotesDraft] = useState<Record<string, string>>({});
   const [actingId, setActingId] = useState<string | null>(null);
+  const [reviewVersion, setReviewVersion] = useState(0);
 
   // Load approved articles (public feed)
   const loadArticles = useCallback(async () => {
@@ -112,27 +106,6 @@ export default function Revista() {
     }
   }, [user?.id]);
 
-  // Load all pending/rejected articles for admin moderation
-  const loadPendingReview = useCallback(async () => {
-    if (!isAdmin) {
-      setPendingReview([]);
-      return;
-    }
-    setLoadingReview(true);
-    try {
-      const { data, error } = await supabase
-        .from('magazine_articles')
-        .select('*')
-        .in('status', ['pending_review', 'rejected'])
-        .order('created_at', { ascending: false });
-      if (!error && data) setPendingReview(data as MagazineArticle[]);
-    } catch (err) {
-      console.warn('Could not load pending review articles', err);
-    } finally {
-      setLoadingReview(false);
-    }
-  }, [isAdmin]);
-
   useEffect(() => {
     void loadArticles();
   }, [loadArticles]);
@@ -160,10 +133,6 @@ export default function Revista() {
   useEffect(() => {
     void loadMyArticles();
   }, [loadMyArticles]);
-
-  useEffect(() => {
-    void loadPendingReview();
-  }, [loadPendingReview]);
 
   // Handle Like
   const handleLike = (articleId: string) => {
@@ -206,6 +175,7 @@ export default function Revista() {
       setArticles((prev) => [article, ...prev.filter((a) => a.id !== article.id)]);
     }
     void loadMyArticles();
+    setReviewVersion((version) => version + 1);
     setEditingArticle(null);
   };
 
@@ -223,52 +193,25 @@ export default function Revista() {
     setPublishModalOpen(true);
   };
 
-  const handleDeleteArticle = async (article: MagazineArticle, isMine: boolean) => {
+  const handleDeleteArticle = async (article: MagazineArticle) => {
     if (!confirm('Sigur ștergi acest articol? Acțiunea nu poate fi anulată.')) return;
     setActingId(article.id);
     try {
-      const { error } = await supabase.from('magazine_articles').delete().eq('id', article.id);
+      const { data, error } = await supabase.from('magazine_articles')
+        .delete()
+        .eq('id', article.id)
+        .eq('user_id', user?.id)
+        .in('status', ['pending_review', 'rejected'])
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
-      if (isMine) {
-        setMyArticles((prev) => prev.filter((a) => a.id !== article.id));
-      } else {
-        setPendingReview((prev) => prev.filter((a) => a.id !== article.id));
-      }
+      if (!data) throw new Error('Article no longer available for deletion');
+      setMyArticles((prev) => prev.filter((a) => a.id !== article.id));
       setArticles((prev) => prev.filter((a) => a.id !== article.id));
+      setReviewVersion((version) => version + 1);
     } catch (err) {
       console.error('Delete failed', err);
       alert('Ștergerea a eșuat. Încearcă din nou.');
-    } finally {
-      setActingId(null);
-    }
-  };
-
-  const handleReviewArticle = async (article: MagazineArticle, action: 'approve' | 'reject') => {
-    const notes = reviewNotesDraft[article.id]?.trim() ?? '';
-    if (action === 'reject' && !notes) {
-      alert('Adaugă un mesaj cu sugestii de modificare înainte de a returna articolul.');
-      return;
-    }
-    setActingId(article.id);
-    try {
-      const { error } = await supabase.rpc('review_magazine_article', {
-        p_article_id: article.id,
-        p_action: action,
-        p_notes: notes || null,
-      });
-      if (error) throw error;
-      setReviewNotesDraft((prev) => {
-        const next = { ...prev };
-        delete next[article.id];
-        return next;
-      });
-      await loadPendingReview();
-      await loadMyArticles();
-      // If approved, also refresh the public feed so it appears.
-      if (action === 'approve') await loadArticles();
-    } catch (err) {
-      console.error('Review failed', err);
-      alert('Acțiunea de moderare a eșuat. Încearcă din nou.');
     } finally {
       setActingId(null);
     }
@@ -579,7 +522,7 @@ export default function Revista() {
                         )}
                         <button
                           type="button"
-                          onClick={() => void handleDeleteArticle(article, true)}
+                          onClick={() => void handleDeleteArticle(article)}
                           disabled={actingId === article.id}
                           className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-red-300 hover:text-red-600 disabled:opacity-60"
                         >
@@ -594,109 +537,9 @@ export default function Revista() {
             </div>
           )}
 
-          {/* Admin moderation panel */}
           {isAdmin && (
-            <div className="mb-10 rounded-3xl border border-brand-200 bg-brand-50/50 p-6">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                <ShieldCheck className="h-5 w-5 text-brand-700" />
-                Moderare Revistă & Advertoriale
-              </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                Aprobă, returnează cu sugestii sau șterge materialele trimise de reporteri.
-              </p>
-
-              {loadingReview && (
-                <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Se încarcă materialele spre moderare…
-                </div>
-              )}
-
-              {!loadingReview && pendingReview.length === 0 && (
-                <div className="mt-4 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
-                  <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                  Nu sunt materiale în așteptarea aprobării.
-                </div>
-              )}
-
-              <div className="mt-4 space-y-4">
-                {pendingReview.map((article) => {
-                  const st = statusLabels[article.status ?? 'pending_review'];
-                  return (
-                    <div key={article.id} className="rounded-2xl border border-slate-200 bg-white p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${st.badgeColor}`}>
-                              {st.label}
-                            </span>
-                            <span className="text-[11px] font-semibold text-slate-500">
-                              {categoryLabels[article.category].label}
-                            </span>
-                          </div>
-                          <p className="mt-1.5 font-semibold text-slate-900">{article.title}</p>
-                          <p className="text-xs text-slate-500">
-                            de {article.author_name}
-                            {article.author_role ? ` · ${article.author_role}` : ''}
-                            {article.county ? ` · ${article.county}` : ''}
-                          </p>
-                        </div>
-                      </div>
-
-                      <p className="mt-2 line-clamp-2 text-xs text-slate-600">{article.lead}</p>
-
-                      <label className="mt-3 block text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                        Mesaj / sugestii de modificare (obligatoriu la returnare)
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={reviewNotesDraft[article.id] ?? ''}
-                        onChange={(e) =>
-                          setReviewNotesDraft((prev) => ({ ...prev, [article.id]: e.target.value }))
-                        }
-                        placeholder="ex: Adaugă prețul și datele de contact; scurtează paragraful 2…"
-                        className="mt-1 w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-900 focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/20"
-                      />
-
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void handleReviewArticle(article, 'approve')}
-                          disabled={actingId === article.id}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
-                        >
-                          {actingId === article.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                          Aprobă & publică
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleReviewArticle(article, 'reject')}
-                          disabled={actingId === article.id}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60"
-                        >
-                          <XCircle className="h-3.5 w-3.5" />
-                          Returnează cu sugestii
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteArticle(article, false)}
-                          disabled={actingId === article.id}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-red-200 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-60"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Șterge
-                        </button>
-                      </div>
-
-                      {article.status === 'rejected' && article.review_notes && (
-                        <div className="mt-3 flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">
-                          <FileWarning className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                          <span>Returnat anterior: {article.review_notes}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+            <div className="mb-10">
+              <MagazineReviewCard key={reviewVersion} onChange={() => { void loadArticles(); void loadMyArticles(); }} />
             </div>
           )}
 

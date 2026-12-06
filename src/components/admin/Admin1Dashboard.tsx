@@ -3,6 +3,7 @@ import {
   CreditCard,
   Gift,
   LogOut,
+  Newspaper,
   Send,
   ShieldAlert,
   ShieldCheck,
@@ -20,6 +21,7 @@ import UserAccessCard from '@/components/admin/UserAccessCard';
 import BlueCardReviewCard from '@/components/admin/BlueCardReviewCard';
 import PointsMarketplaceCard from '@/components/admin/PointsMarketplaceCard';
 import MeetingInvitationsCard from '@/components/admin/MeetingInvitationsCard';
+import MagazineReviewCard from '@/components/admin/MagazineReviewCard';
 import type { AdminRole } from '@/types/admin';
 
 interface AdminDashboardProps {
@@ -30,7 +32,7 @@ interface AdminDashboardProps {
   onSignOut: () => void;
 }
 
-type AdminSection = 'requests' | 'verifications' | 'members' | 'profiles' | 'moderation' | 'points' | 'invitations' | 'system';
+type AdminSection = 'requests' | 'verifications' | 'members' | 'profiles' | 'moderation' | 'magazine' | 'points' | 'invitations' | 'system';
 
 export default function AdminDashboard({
   email,
@@ -151,6 +153,19 @@ export default function AdminDashboard({
 
               {isAdmin && <button
                 type="button"
+                onClick={() => setActiveSection('magazine')}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  activeSection === 'magazine'
+                    ? 'bg-brand-700 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900'
+                }`}
+              >
+                <Newspaper className="h-4 w-4" />
+                Revistă
+              </button>}
+
+              {isAdmin && <button
+                type="button"
                 onClick={() => setActiveSection('moderation')}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                   activeSection === 'moderation'
@@ -255,6 +270,8 @@ export default function AdminDashboard({
                 <ModerationCard />
               </div>
             )}
+
+            {activeSection === 'magazine' && <MagazineReviewCard />}
 
             {activeSection === 'points' && (
               <div className="space-y-6">

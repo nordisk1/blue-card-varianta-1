@@ -262,11 +262,13 @@ export default function ReporterPublishModal({
 
     try {
       if (isEditing && editArticle) {
-        // Update resets to pending_review and clears review fields (enforced by trigger).
+        // Resubmissions return to review, including when the author is an admin.
         const { data, error: dbError } = await supabase
           .from('magazine_articles')
-          .update(payload)
+          .update({ ...payload, status: 'pending_review', review_notes: null, reviewed_by: null, reviewed_at: null })
           .eq('id', editArticle.id)
+          .eq('user_id', user.id)
+          .in('status', ['pending_review', 'rejected'])
           .select('*')
           .single();
 
