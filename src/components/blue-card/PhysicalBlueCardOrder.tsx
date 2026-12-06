@@ -201,10 +201,12 @@ export default function PhysicalBlueCardOrder() {
                       className="group relative w-60 overflow-hidden rounded-xl shadow-md transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:ring-2 hover:ring-black focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <img
-                        src="/card-fizic.jpg"
+                        src="/card-fizic.webp"
                         alt="Comandă card Blue Card fizic"
                         width={240}
                         height={160}
+                        loading="lazy"
+                        decoding="async"
                         className="block h-auto w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                       />
 

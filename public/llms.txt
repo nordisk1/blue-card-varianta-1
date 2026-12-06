@@ -1,11 +1,27 @@
 # Blue Card Virtual România
 
-> Verificarea profesioniștilor în construcții din România.
+> Comunitatea profesioniștilor și firmelor din construcții din România.
 
-## Informații Principale
-Blue Card este o platforma sociala destinata crearii unei comunitati a muncitorilor in constructii fara a se face deosebire intre independenti, forma legala de defasurare a activitatii - angajat/independent/mici echipe de mesteri etc 
-Ne dorim ca aceasta comunitate sa se formeze ca o memorie colectiva, sa se autoregleze si sa fie descentralizata/.AWSTemplateFormatVersion: "2010-09-09" 
-## Secțiuni Site
-- / : Pagina principală, căutare și verificare specialiști.
-- /despre : Detalii despre proiect, siguranță și standarde.
-- /contact : Formular de contact și asistență tehnică.
+## Despre platformă
+
+Blue Card România publică profile profesionale, portofolii, oportunități,
+recenzii și informații utile pentru meseriași, firme și beneficiari din industria
+construcțiilor.
+
+## Pagini principale
+
+- [Pagina principală](https://www.bluecard.ro/): prezentarea platformei.
+- [Blue Card](https://www.bluecard.ro/blue-card): procesul de verificare profesională.
+- [Membri](https://www.bluecard.ro/membri): profesioniști și firme din comunitate.
+- [Marketplace](https://www.bluecard.ro/marketplace): materiale, utilaje și servicii.
+- [Feed](https://www.bluecard.ro/feed): postări și activitatea comunității.
+- [Revista construcțiilor](https://www.bluecard.ro/revista): articole și informații profesionale.
+- [Întrebări și răspunsuri](https://www.bluecard.ro/comunitate/intrebari): discuții tehnice și recomandări.
+- [Despre Blue Card](https://www.bluecard.ro/despre-noi): misiunea și standardele comunității.
+- [Codul de onoare](https://www.bluecard.ro/cod-de-onoare): principiile etice ale comunității.
+- [Hartă site](https://www.bluecard.ro/sitemap): indexul paginilor publice.
+
+## Fișiere tehnice
+
+- [Sitemap XML](https://www.bluecard.ro/sitemap.xml)
+- [Robots](https://www.bluecard.ro/robots.txt)

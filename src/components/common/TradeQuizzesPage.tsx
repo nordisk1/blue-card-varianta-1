@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import BrandLogo from '@/components/layout/BrandLogo';
 import { tradeQuizzes, type TradeQuiz } from '@/data/tradeQuizzes';
+import './TradeQuizzesPage.css';
 
 const PROGRESS_KEY = 'blue_card_trade_quiz_progress_v1';
 const PASSING_SCORE = 7;

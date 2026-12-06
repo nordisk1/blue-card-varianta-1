@@ -1,11 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Analytics } from '@vercel/analytics/react';
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { Download, Settings2, X } from 'lucide-react';
 import {
   ACTIVITY_LAST_SEEN_KEY,
   ACTIVITY_NOTIFICATIONS_KEY,
   notifyActivityPreferenceChanged,
 } from '@/lib/activity-notifications';
+
+const Analytics = lazy(async () => {
+  const module = await import('@vercel/analytics/react');
+  return { default: module.Analytics };
+});
 
 const COOKIE_CONSENT_KEY = 'bluecard.cookie-consent.v1';
 const SHORTCUT_PREFERENCE_KEY = 'bluecard.shortcut-preference.v1';
@@ -115,7 +119,11 @@ export default function SitePreferences() {
 
   return (
     <>
-      {ready && analyticsConsent && <Analytics />}
+      {ready && analyticsConsent && (
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
+      )}
 
       {ready && !showPreferences && (
         <button

@@ -4,14 +4,14 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'rea
 // Layout - Permanent components
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import Sindicat from './components/blue-card/Sindicat';
 import RouteSeo from '@/components/common/RouteSeo';
 import ScrollToTop from '@/components/common/ScrollToTop';
 import BackButton from '@/components/common/BackButton';
-import { seoLandingPages } from '@/data/seo/landingPages';
+import { seoLandingPageRoutes } from '@/data/seo/landingPageRoutes';
+import HeroSection from '@/components/blue-card/HeroSection';
 
 // Pages - Lazy Loaded for performance
-const HeroSection = lazy(() => import('@/components/blue-card/HeroSection'));
+const Sindicat = lazy(() => import('@/components/blue-card/Sindicat'));
 const FeedPage = lazy(() => import('@/components/feed/FeedPage'));
 const Revista = lazy(() => import('@/pages/Revista'));
 const ArticlePage = lazy(() => import('@/components/magazine/ArticlePage'));
@@ -127,7 +127,7 @@ function App() {
                   element={<ComunitateDetaliiIntrebare />}
                 />
                 <Route path="/sitemap" element={<SitemapPage />} />
-                {seoLandingPages.map((page) => (
+                {seoLandingPageRoutes.map((page) => (
                   <Route key={page.slug} path={`/${page.slug}`} element={<SeoLandingPage />} />
                 ))}
 

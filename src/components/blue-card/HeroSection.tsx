@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShieldCheck, QrCode, Users, ChevronDown,
   Award, Compass, Briefcase, BookOpen, Rss, Landmark, ArrowUpRight
@@ -63,6 +62,8 @@ export default function HeroSection() {
 
   useEffect(() => {
     let cancelled = false;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
 
     const loadRecommendations = async () => {
       let query = supabase
@@ -81,9 +82,19 @@ export default function HeroSection() {
       setRecommendations((data as RecommendedProfile[] | null)?.slice(0, 3) ?? []);
     };
 
-    void loadRecommendations();
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(
+        () => void loadRecommendations(),
+        { timeout: 1500 },
+      );
+    } else {
+      timerId = window.setTimeout(() => void loadRecommendations(), 1000);
+    }
+
     return () => {
       cancelled = true;
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
     };
   }, [user?.id]);
 
@@ -202,18 +213,17 @@ export default function HeroSection() {
         </Link>
 
         {/* Caseta Premium Expandabilă cu Scris Galben */}
-        <motion.div layout onClick={() => setExpanded(!expanded)} className="bg-gradient-to-r from-slate-950 to-indigo-950 border border-slate-800 rounded-xl p-3.5 text-left cursor-pointer transition-all hover:border-slate-700 relative overflow-hidden">
+        <div onClick={() => setExpanded(!expanded)} className="bg-gradient-to-r from-slate-950 to-indigo-950 border border-slate-800 rounded-xl p-3.5 text-left cursor-pointer transition-all hover:border-slate-700 relative overflow-hidden">
           <div className="absolute top-0 right-0 bg-blue-600 text-[8px] uppercase font-black tracking-wider px-2.5 py-0.5 rounded-bl-md text-white">Verificat</div>
           <div className="flex justify-between items-center">
             <div>
               <span className="text-[8px] uppercase font-bold text-blue-400 font-mono tracking-wider">Acces rapid</span>
               <h3 className="text-xs font-black text-white" style={times}>Blue Card</h3>
             </div>
-            <motion.div animate={{ rotate: expanded ? 180 : 0 }} className="text-slate-400 bg-slate-900/80 p-0.5 rounded border border-slate-800"><ChevronDown className="w-3.5 h-3.5" /></motion.div>
+            <div className={`text-slate-400 bg-slate-900/80 p-0.5 rounded border border-slate-800 transition-transform ${expanded ? 'rotate-180' : ''}`}><ChevronDown className="w-3.5 h-3.5" /></div>
           </div>
-          <AnimatePresence>
-            {expanded && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mt-2.5 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 gap-1.5 text-center text-[9px] font-bold font-sans">
+          {expanded && (
+              <div className="mt-2.5 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 gap-1.5 text-center text-[9px] font-bold font-sans">
                 <Link to="/nordisk" className="bg-[#FFD700] text-[#0c2142] py-2 rounded-lg flex items-center justify-center gap-1"><Briefcase className="w-3 h-3" /> Construiește</Link>
                 <Link to="/membri" className="bg-slate-900 border border-slate-800 py-2 rounded-lg flex items-center justify-center gap-1 text-slate-200"><Compass className="w-3 h-3 text-blue-400" /> Caută Membri</Link>
                 <Link to="/solicita" className="bg-blue-600 py-2 rounded-lg flex items-center justify-center gap-1 text-white shadow"><Award className="w-3 h-3" /> Solicită Card</Link>
@@ -222,10 +232,9 @@ export default function HeroSection() {
                 <Link to="/chestionare" className="bg-slate-900 border border-slate-800 py-2 rounded-lg flex items-center justify-center gap-1 text-slate-200"><BookOpen className="w-3 h-3 text-amber-400" /> Chestionare</Link>
                 <Link to="/sindicat" className="bg-slate-900 border border-slate-800 py-2 rounded-lg flex items-center justify-center gap-1 text-slate-200"><Landmark className="w-3 h-3 text-orange-400" /> Sindicat</Link>
                 {isAdmin && <Link to="/admin-secret-dashboard" className="col-span-2 bg-red-500/10 text-red-400 py-1.5 rounded-lg border border-red-500/20">Panou Admin</Link>}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+              </div>
+          )}
+        </div>
 
         {/* Recomandări Orizontale */}
         <div className="space-y-1.5 pt-0.5">
@@ -256,7 +265,10 @@ export default function HeroSection() {
                       <img
                         src={recommended.avatar_url}
                         alt=""
+                        width={24}
+                        height={24}
                         loading="lazy"
+                        decoding="async"
                         className="mx-auto h-6 w-6 rounded-full border border-blue-500/30 object-cover"
                       />
                     ) : (

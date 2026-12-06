@@ -5,8 +5,12 @@ import {
   type AuthRequiredDetail,
 } from '@/lib/auth-required';
 
-export default function AuthRequiredModal() {
-  const [request, setRequest] = useState<AuthRequiredDetail | null>(null);
+export default function AuthRequiredModal({
+  initialRequest = null,
+}: {
+  initialRequest?: AuthRequiredDetail | null;
+}) {
+  const [request, setRequest] = useState<AuthRequiredDetail | null>(initialRequest);
 
   useEffect(() => {
     const handleRequest = (event: Event) => {

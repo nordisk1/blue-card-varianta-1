@@ -1,6 +1,7 @@
 import { ChevronDown, Globe2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { loadLanguage } from '@/i18n';
 
 const languages = [
   { code: 'ro', name: 'Română', shortName: 'RO' },
@@ -29,7 +30,8 @@ export default function LanguageSelector() {
     return () => document.removeEventListener('mousedown', closeDropdown);
   }, []);
 
-  const selectLanguage = (language: (typeof languages)[number]['code']) => {
+  const selectLanguage = async (language: (typeof languages)[number]['code']) => {
+    await loadLanguage(language);
     void i18n.changeLanguage(language);
     setOpen(false);
   };

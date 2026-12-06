@@ -1,13 +1,13 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
-import { seoLandingPagesBySlug } from '@/data/seo/landingPages';
+import { seoLandingPageRoutesBySlug } from '@/data/seo/landingPageRoutes';
 import { useTranslation } from 'react-i18next';
 import { supportedLanguages } from '@/i18n';
 
 type SeoEntry = {
   title: string;
   description: string;
-  keywords: string[];
+  keywords: readonly string[];
   type?: 'website' | 'article';
   noindex?: boolean;
   schemaType?: 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage';
@@ -255,7 +255,9 @@ const routes: Record<string, SeoEntry> = {
 const privatePrefixes = ['/cont', '/create-profile', '/admin-secret-dashboard'];
 
 function getSeoEntry(pathname: string): SeoEntry {
-  const landingPage = seoLandingPagesBySlug.get(pathname.slice(1));
+  const landingPage = seoLandingPageRoutesBySlug.get(
+    pathname.slice(1) as Parameters<typeof seoLandingPageRoutesBySlug.get>[0],
+  );
   if (landingPage) {
     return {
       title: landingPage.title,
@@ -352,9 +354,7 @@ export default function RouteSeo() {
   const language = supportedLanguages.includes(i18n.resolvedLanguage as typeof supportedLanguages[number])
     ? i18n.resolvedLanguage as typeof supportedLanguages[number]
     : 'ro';
-  const localizedUrl = (locale: typeof supportedLanguages[number]) =>
-    locale === 'ro' ? baseUrl : `${baseUrl}?lang=${locale}`;
-  const canonical = localizedUrl(language);
+  const canonical = baseUrl;
   const languageLocale: Record<typeof supportedLanguages[number], string> = {
     ro: 'ro-RO',
     en: 'en-US',
@@ -394,15 +394,6 @@ export default function RouteSeo() {
       <meta name="robots" content={robots} />
       <meta name="googlebot" content={robots} />
       <link rel="canonical" href={canonical} />
-      {!entry.noindex && supportedLanguages.map((locale) => (
-        <link
-          key={locale}
-          rel="alternate"
-          hrefLang={locale}
-          href={localizedUrl(locale)}
-        />
-      ))}
-      {!entry.noindex && <link rel="alternate" hrefLang="x-default" href={baseUrl} />}
 
       <meta property="og:type" content={entry.type ?? 'website'} />
       <meta property="og:locale" content={languageLocale[language]} />

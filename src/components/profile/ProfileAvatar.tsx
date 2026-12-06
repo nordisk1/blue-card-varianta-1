@@ -11,11 +11,26 @@ const sizeClass = {
   lg: 'h-16 w-16 rounded-2xl',
 };
 
+const sizePixels = {
+  md: 80,
+  lg: 64,
+};
+
 export default function ProfileAvatar({ avatarUrl, name, size }: ProfileAvatarProps) {
   const frame = `${sizeClass[size]} flex-shrink-0 overflow-hidden ring-2 ring-white/20`;
 
   if (avatarUrl) {
-    return <img src={avatarUrl} alt={`Poza de profil: ${name}`} className={`${frame} object-cover`} />;
+    return (
+      <img
+        src={avatarUrl}
+        alt={`Poza de profil: ${name}`}
+        width={sizePixels[size]}
+        height={sizePixels[size]}
+        loading="lazy"
+        decoding="async"
+        className={`${frame} object-cover`}
+      />
+    );
   }
 
   return (
